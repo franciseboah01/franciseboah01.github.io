@@ -1,733 +1,992 @@
 /* ==========================================================================
-   style.css — Feuille de style UNIQUE du portfolio de Francis Eboah
+   style.css — Feuille de style UNIQUE du portfolio de Francis Eboah (EDC)
+   Charte officielle alignée sur Excellence Digital Center (EDC) :
+     - Bleu Royal EDC : #0052cc
+     - Bleu Profond   : #003380
+     - Jaune Énergie  : #ffd60a
+     - Doré Certificat: #a0712d
+     - Fond clair     : #f4f7fb
+     - WhatsApp EDC   : #16a34a
 
    ORGANISATION
-     1.  Variables (couleurs, ombres)      -> pour changer le thème, modifier ICI
+     1.  Variables (charte EDC, ombres)
      2.  Base (reset, body, main)
-     3.  En-tête et navigation
-     4.  Boutons
-     5.  Page d'accueil
-     6.  Pages intérieures (bandeau + cartes)
-     7.  Compétences / Services / Contact
-     8.  Formulaire de service (NOUVEAU)
-     9.  Pied de page
-     10. Responsive téléphone  ->  TOUJOURS EN DERNIER (voir explication)
-
-   POURQUOI LE RESPONSIVE EST À LA FIN ?
-   En CSS, à spécificité égale, la règle écrite EN DERNIER gagne.
-   Dans l'ancienne version, le bloc @media était au début du fichier : ses
-   règles étaient donc écrasées par les règles de base écrites après lui
-   (les grilles restaient sur plusieurs colonnes sur téléphone).
+     3.  En-tête, navigation & bouton WhatsApp flottant
+     4.  Boutons & badges EDC
+     5.  Page d'accueil, bandeau EDC & réassurance
+     6.  Pages intérieures (bandeau, cartes, carrousel, comparatif)
+     7.  Catalogue dynamique EDC (filtres, cartes, aperçu programme, squelettes)
+     8.  Projets / Compétences / Services / Contact
+     9.  Formulaire de contact WhatsApp
+     10. Pied de page
+     11. Responsive (TOUJOURS EN DERNIER)
    ========================================================================== */
 
 
 /* ==========================================================================
-   1. VARIABLES
-   Utilisation : color: var(--bleu);
+   1. VARIABLES — CHARTE OFFICIELLE EDC
    ========================================================================== */
 :root {
-    /* Couleurs principales */
-    --bleu: #0b5ed7;
-    --bleu-fonce: #084298;        /* survol des boutons */
-    --bleu-pale: #eaf2ff;         /* fond des étiquettes projet */
-    --bleu-nav-survol: #dbeafe;   /* survol du menu (sur fond bleu) */
-    --bleu-pied-survol: #93c5fd;  /* survol des liens du pied de page */
+    /* Couleurs EDC */
+    --bleu: #0052cc;
+    --bleu-fonce: #003380;
+    --bleu-pale: #eff6ff;
+    --bleu-bordure: #bfdbfe;
+    --bleu-pied-survol: #ffd60a;
+
+    --jaune: #ffd60a;
+    --jaune-fonce: #f2c800;
+    --or: #a0712d;
 
     /* Textes */
-    --texte: #1f2937;
-    --titre: #111827;
-    --texte-moyen: #4b5563;
-    --texte-clair: #6b7280;
+    --texte: #0f172a;
+    --titre: #003380;
+    --texte-moyen: #334155;
+    --texte-clair: #64748b;
 
-    /* Fonds */
-    --fond: #f5f7fb;
+    /* Fonds & bordures */
+    --fond: #f4f7fb;
     --blanc: #ffffff;
-    --pied: #111827;
-    --pied-texte: #d1d5db;
-    --pied-bordure: #374151;
+    --bordure: #e2e8f0;
+    --pied: #0b1426;
+    --pied-texte: #cbd5e1;
+    --pied-muted: #94a3b8;
+    --pied-bordure: #1e293b;
 
-    /* WhatsApp */
-    --whatsapp: #25d366;
-    --whatsapp-fonce: #1ebe5d;
+    /* WhatsApp & états */
+    --whatsapp: #16a34a;
+    --whatsapp-fonce: #15803d;
+    --vert-fond: #ecfdf5;
+    --vert-bordure: #a7f3d0;
+    --vert-texte: #065f46;
+    --rouge-fond: #fef2f2;
+    --rouge-bordure: #fecaca;
+    --rouge-texte: #991b1b;
 
     /* Ombres */
-    --ombre-hero: 0 5px 20px rgba(0, 0, 0, 0.08);
-    --ombre-carte: 0 5px 20px rgba(0, 0, 0, 0.06);
-    --ombre-survol: 0 10px 25px rgba(0, 0, 0, 0.10);
+    --ombre-hero: 0 10px 30px rgba(0, 51, 128, 0.08);
+    --ombre-carte: 0 4px 16px rgba(15, 23, 42, 0.05);
+    --ombre-survol: 0 12px 28px rgba(15, 23, 42, 0.10);
 }
 
 
 /* ==========================================================================
    2. BASE
    ========================================================================== */
-
-/* Remise à zéro : supprime les marges par défaut du navigateur */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Défilement fluide vers les ancres (ex. contact.html#demande) */
 html {
     scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
-/* L'en-tête étant fixe, on décale les ancres pour qu'il ne cache pas le titre */
 section[id] {
     scroll-margin-top: 90px;
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--fond);
     color: var(--texte);
     line-height: 1.6;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
-/* Conteneur central : toutes les pages y placent leur contenu */
+img, video, iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+h1, h2, h3, p, a, span {
+    overflow-wrap: break-word;
+}
+
+a {
+    color: var(--bleu);
+}
+
 main {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 20px;
+    max-width: 1040px;
+    margin: 28px auto 40px;
+    padding: 0 18px;
 }
 
 
 /* ==========================================================================
-   3. EN-TÊTE ET NAVIGATION
-   Le HTML de la navigation est dans components/header.html
+   3. EN-TÊTE, NAVIGATION & WHATSAPP FLOTTANT
    ========================================================================== */
 header {
-    background: var(--bleu);
-    color: white;
-    padding: 20px;
-    text-align: center;
-
-    /* EN-TÊTE FIXE : reste collé en haut de l'écran pendant le défilement */
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    color: var(--texte);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--bordure);
     position: sticky;
     top: 0;
-    z-index: 1000;   /* passe au-dessus du contenu de la page */
-    transition: padding 0.3s, box-shadow 0.3s;
+    z-index: 1000;
+    transition: padding 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Classe ajoutée par main.js dès que l'on descend dans la page :
-   en-tête plus compact + ombre pour le détacher du contenu */
 header.scrolled {
-    padding: 10px 20px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    padding: 9px 18px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
-/* Réserve la hauteur UNIQUEMENT tant que le header n'est pas chargé
-   (:empty = aucun contenu) -> évite que la page "saute" au chargement */
 #site-header:empty {
-    min-height: 76px;
+    min-height: 66px;
 }
 
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    max-width: 1200px;
-    margin: auto;
+    gap: 14px;
+    max-width: 1140px;
+    margin: 0 auto;
 }
 
 .logo {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: white;
+    color: var(--bleu-fonce);
     text-decoration: none;
-    font-size: 1.4rem;
-    font-weight: bold;
+    min-width: 0;
 }
 
-/* Photo de profil utilisée comme logo, à côté du nom */
+.logo:hover {
+    text-decoration: none;
+}
+
 .logo-photo {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     object-fit: cover;
     object-position: center top;
     border-radius: 50%;
-    border: 2px solid white;
-    flex-shrink: 0;             /* ne rétrécit jamais, même si "Francis Eboah" est long */
+    border: 2px solid var(--bleu);
+    flex-shrink: 0;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+    min-width: 0;
+}
+
+.logo-name {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: var(--bleu-fonce);
+    letter-spacing: -0.01em;
+}
+
+.logo-sub {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--bleu);
+    margin-top: 2px;
 }
 
 .nav-links {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 4px;
 }
 
-/* Chaque lien = une "pilule" arrondie */
-.nav-links a {
-    color: white;
+.nav-links a:not(.btn) {
+    color: var(--texte);
     text-decoration: none;
-    font-weight: bold;
-    padding: 8px 14px;
-    border-radius: 999px;
-    transition: background 0.3s, color 0.3s;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 8px 11px;
+    border-radius: 10px;
+    transition: background 0.2s, color 0.2s;
 }
 
-/* Survol : fond blanc translucide */
-.nav-links a:hover {
-    background: rgba(255, 255, 255, 0.18);
-}
-
-/* Page courante (classe ajoutée automatiquement par main.js) :
-   pilule blanche, texte bleu */
-.nav-links a.active {
-    background: white;
+.nav-links a:not(.btn):hover {
+    background: var(--bleu-pale);
     color: var(--bleu);
 }
 
-/* Contour visible quand on navigue au clavier (accessibilité) */
+.nav-links a.active:not(.btn) {
+    background: var(--bleu-pale);
+    color: var(--bleu);
+    font-weight: 700;
+}
+
+.nav-links .nav-cta {
+    margin-left: 6px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+}
+
 .logo:focus-visible,
 .nav-links a:focus-visible,
-.menu-toggle:focus-visible {
-    outline: 3px solid white;
+.menu-toggle:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--bleu);
     outline-offset: 2px;
 }
 
-/* Bouton "hamburger" : caché sur ordinateur, affiché sur téléphone (section 10) */
 .menu-toggle {
     display: none;
-    background: transparent;
-    color: white;
-    border: 2px solid white;
-    border-radius: 8px;
-    font-size: 1.4rem;
-    line-height: 1;
-    padding: 4px 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--bleu-pale);
+    color: var(--bleu-fonce);
+    border: 1px solid var(--bleu-bordure);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 8px 12px;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
-/* Barre de navigation du bas (style application) : cachée sur ordinateur,
-   affichée uniquement sur téléphone (voir section 10). Chargée depuis
-   components/bottom-nav.html par js/main.js. */
 .bottom-nav {
     display: none;
 }
 
-/* Bouton WhatsApp flottant, ajouté par main.js sur toutes les pages.
-   z-index 998 : sous le header/la barre du bas (1000) mais au-dessus
-   du reste du contenu. Remonte au-dessus de la barre du bas sur mobile
-   (voir media query, section 10). */
+/* Bouton WhatsApp flottant (pilule verte alignée sur EDC) */
 .whatsapp-flottant {
     position: fixed;
-    right: 20px;
-    bottom: 24px;
-    width: 56px;
-    height: 56px;
-    background: var(--whatsapp);
-    border-radius: 50%;
-    display: flex;
+    right: 18px;
+    bottom: 20px;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: var(--ombre-survol);
+    gap: 8px;
+    padding: 11px 16px;
+    background: var(--whatsapp);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.34);
     z-index: 998;
-    transition: transform 0.15s, background 0.15s;
+    transition: transform 0.16s ease, background 0.16s ease;
 }
 
 .whatsapp-flottant:hover,
 .whatsapp-flottant:focus-visible {
     background: var(--whatsapp-fonce);
-    transform: scale(1.06);
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateY(-2px);
 }
 
 .whatsapp-flottant svg {
-    width: 28px;
-    height: 28px;
-    fill: white;
+    width: 20px;
+    height: 20px;
+    fill: #ffffff;
+    flex-shrink: 0;
 }
 
 
 /* ==========================================================================
-   4. BOUTONS
+   4. BOUTONS & BADGES EDC
    ========================================================================== */
 .btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     background: var(--bleu);
-    color: white;
-    padding: 12px 22px;
-    border-radius: 8px;
+    color: #ffffff;
+    padding: 11px 18px;
+    border-radius: 10px;
     text-decoration: none;
-    font-weight: bold;
-    border: none;
-    font-size: 1rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    font-size: 0.94rem;
     font-family: inherit;
     cursor: pointer;
+    text-align: center;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
 .btn:hover {
     background: var(--bleu-fonce);
+    color: #ffffff;
+    text-decoration: none;
 }
 
-/* Variante : bouton à contour */
+.btn-jaune {
+    background: var(--jaune);
+    color: var(--bleu-fonce);
+    font-weight: 800;
+}
+
+.btn-jaune:hover {
+    background: var(--jaune-fonce);
+    color: var(--bleu-fonce);
+}
+
 .btn-secondary {
-    background: transparent;
-    color: var(--bleu);
-    border: 2px solid var(--bleu);
+    background: #ffffff;
+    color: var(--bleu-fonce);
+    border: 1px solid var(--bordure);
 }
 
 .btn-secondary:hover {
-    background: var(--bleu);
-    color: white;
+    background: var(--bleu-pale);
+    border-color: var(--bleu);
+    color: var(--bleu);
 }
 
-/* Variante : bouton WhatsApp */
+.btn-ghost-light {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.btn-ghost-light:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
 .btn-whatsapp {
     background: var(--whatsapp);
-    color: white;
+    color: #ffffff;
 }
 
 .btn-whatsapp:hover {
     background: var(--whatsapp-fonce);
+    color: #ffffff;
 }
 
-/* Variante : bouton communauté (contour WhatsApp, sur fond clair ou bleu) */
 .btn-communaute {
-    background: transparent;
-    color: var(--whatsapp);
-    border: 2px solid var(--whatsapp);
+    background: var(--vert-fond);
+    color: var(--vert-texte);
+    border: 1px solid var(--vert-bordure);
 }
 
 .btn-communaute:hover {
     background: var(--whatsapp);
-    color: white;
-}
-
-/* Sur le pied de page (fond sombre), le contour doit rester lisible */
-.footer-bottom .btn-communaute {
-    color: white;
-    border-color: white;
-    margin-top: 15px;
-}
-
-.footer-bottom .btn-communaute:hover {
-    background: var(--whatsapp);
     border-color: var(--whatsapp);
+    color: #ffffff;
+}
+
+.btn-sm {
+    padding: 8px 13px;
+    font-size: 0.86rem;
+    border-radius: 9px;
+}
+
+.welcome {
+    color: var(--bleu);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.edc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--jaune);
+    color: var(--bleu-fonce);
+    font-weight: 800;
+    font-size: 0.8rem;
+    margin-bottom: 14px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bleu-pale);
+    color: var(--bleu);
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.tag-vert {
+    background: #dcfce7;
+    color: var(--vert-texte);
+}
+
+.tag-jaune {
+    background: var(--jaune);
+    color: var(--bleu-fonce);
+    font-weight: 900;
+}
+
+.tag-or {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.edc-badge-inline {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--bleu), var(--bleu-fonce));
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
 }
 
 
 /* ==========================================================================
-   5. PAGE D'ACCUEIL
+   5. PAGE D'ACCUEIL, BANDEAU EDC & RÉASSURANCE
    ========================================================================== */
-
-/* Petit texte en majuscules au-dessus des titres */
-.welcome {
-    color: var(--bleu);
-    font-size: 0.85rem;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
-}
-
-/* --- Bloc principal (hero) --- */
 .hero {
-    background: white;
-    padding: 40px 25px;
-    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 40px 28px;
+    border-radius: 20px;
     text-align: center;
     box-shadow: var(--ombre-hero);
 }
 
 .hero h1 {
-    font-size: 2.5rem;
-    color: var(--titre);
+    font-size: clamp(1.85rem, 4.2vw, 2.65rem);
+    color: var(--bleu-fonce);
+    line-height: 1.15;
     margin-bottom: 10px;
 }
 
 .hero h3 {
-    font-size: 1.1rem;
-    color: var(--texte-moyen);
-    margin-bottom: 20px;
+    font-size: clamp(0.96rem, 2vw, 1.08rem);
+    color: var(--bleu);
+    font-weight: 700;
+    margin-bottom: 16px;
 }
 
 .hero p {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .intro {
-    max-width: 650px;
-    margin: 0 auto 25px;
-    color: var(--texte-clair);
-    font-size: 1.05rem;
+    max-width: 700px;
+    margin: 0 auto 22px;
+    color: var(--texte-moyen);
+    font-size: 1.03rem;
 }
 
 .profile-photo {
-    width: 180px;
-    height: 180px;
+    width: 156px;
+    height: 156px;
     object-fit: cover;
-    object-position: center top;   /* garde le haut du visage dans le cadre */
+    object-position: center top;
     border-radius: 50%;
     display: block;
-    margin: 0 auto 25px;
-    border: 5px solid var(--bleu);
+    margin: 0 auto 18px;
+    border: 4px solid var(--bleu);
+    box-shadow: 0 8px 22px rgba(0, 82, 204, 0.20);
+}
+
+.hero-stats-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 auto 24px;
+}
+
+.hero-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bleu-pale);
+    border: 1px solid var(--bleu-bordure);
+    color: var(--bleu-fonce);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.hero-stat-pill strong {
+    color: var(--bleu);
+    font-size: 1.02rem;
 }
 
 .hero-buttons {
     display: flex;
     justify-content: center;
-    gap: 15px;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
-/* --- Section "Mon parcours" --- */
-.home-about {
-    background: white;
-    padding: 35px 30px;
-    margin-top: 25px;
-    border-radius: 15px;
+/* Bandeau dégradé Bleu EDC (Vitrine plateforme & CTA final) */
+.edc-band {
+    background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 36px 28px;
+    margin-top: 26px;
+    box-shadow: 0 14px 34px rgba(0, 51, 128, 0.20);
+}
+
+.edc-band.centered {
+    text-align: center;
+}
+
+.edc-band h2 {
+    color: #ffffff;
+    font-size: clamp(1.38rem, 3.3vw, 1.95rem);
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.edc-band > p {
+    color: #dbeafe;
+    max-width: 740px;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+.edc-band.centered > p {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.edc-band-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.edc-band.centered .edc-band-actions {
+    justify-content: center;
+}
+
+.trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.trust-card {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 16px;
+    color: #ffffff;
+    text-align: left;
+}
+
+.trust-card strong {
+    display: block;
+    color: var(--jaune);
+    font-size: 0.98rem;
+    margin-bottom: 5px;
+}
+
+.trust-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+}
+
+/* Sections cartes d'accueil */
+.home-section {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 34px 28px;
+    margin-top: 26px;
+    border-radius: 18px;
+    box-shadow: var(--ombre-carte);
+}
+
+.home-about,
+.home-skills,
+.home-testimonials,
+.home-services {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 34px 28px;
+    margin-top: 26px;
+    border-radius: 18px;
     text-align: center;
     box-shadow: var(--ombre-carte);
 }
 
-.home-about h2 {
-    color: var(--titre);
-    font-size: 1.8rem;
-    margin-bottom: 15px;
+.home-about h2,
+.home-skills h2,
+.home-testimonials h2,
+.home-services h2,
+.home-section h2 {
+    color: var(--bleu-fonce);
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    margin-bottom: 12px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.section-head p {
+    color: var(--texte-clair);
+    margin: 4px 0 0;
 }
 
 .home-about p:not(.welcome) {
-    max-width: 700px;
-    margin: 0 auto 25px;
-    color: var(--texte-clair);
-}
-
-/* --- Section "Compétences clés" --- */
-.home-skills {
-    background: white;
-    padding: 35px 30px;
-    margin-top: 25px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: var(--ombre-carte);
-}
-
-.home-skills h2 {
-    color: var(--titre);
-    font-size: 1.8rem;
-    margin-bottom: 25px;
+    max-width: 720px;
+    margin: 0 auto 20px;
+    color: var(--texte-moyen);
 }
 
 .home-skills-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 22px 0 24px;
 }
 
 .home-skill {
-    padding: 20px 10px;
+    padding: 20px 12px;
     background: var(--fond);
-    border-radius: 12px;
-    transition: transform 0.3s;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+    transition: transform 0.2s, border-color 0.2s;
 }
 
 .home-skill:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
+    border-color: var(--bleu-bordure);
 }
 
 .home-skill span {
     display: block;
-    font-size: 2rem;
+    font-size: 1.9rem;
     margin-bottom: 8px;
 }
 
 .home-skill h3 {
-    color: var(--titre);
-    font-size: 0.95rem;
+    color: var(--bleu-fonce);
+    font-size: 0.96rem;
 }
 
-/* --- Section "Témoignages" --- */
-.home-testimonials {
-    background: white;
-    padding: 35px 30px;
-    margin-top: 25px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: var(--ombre-carte);
+.home-skill p {
+    margin-top: 5px;
+    color: var(--texte-clair);
+    font-size: 0.84rem;
 }
 
-.home-testimonials h2 {
-    color: var(--titre);
-    font-size: 1.8rem;
-    margin-bottom: 25px;
+/* Témoignages */
+.testimonials-subtitle {
+    color: var(--bleu);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    margin: 26px 0 14px;
 }
 
 .testimonials-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-/* Sous-titre de groupe ("Témoignages sur les formations" / "...services") */
-.testimonials-subtitle {
-    color: var(--bleu);
-    font-size: 0.95rem;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-align: left;
-    margin: 30px 0 15px;
-}
-
-.testimonials-grid + .testimonials-subtitle {
-    margin-top: 35px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
 .testimonial-card {
     background: var(--fond);
-    padding: 25px 20px;
-    border-radius: 12px;
+    border: 1px solid var(--bordure);
+    padding: 22px 18px;
+    border-radius: 14px;
     text-align: left;
     display: flex;
     flex-direction: column;
 }
 
-/* Étoiles : lettres "★" pleines, en doré */
 .testimonial-stars {
     color: #f59e0b;
     letter-spacing: 2px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
 }
 
 .testimonial-quote {
     color: var(--texte-moyen);
     font-style: italic;
-    margin-bottom: 15px;
-    flex-grow: 1;               /* pousse le nom vers le bas, cartes alignées */
+    margin-bottom: 14px;
+    flex-grow: 1;
+    font-size: 0.94rem;
 }
 
 .testimonial-author {
-    font-weight: bold;
-    color: var(--titre);
-    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--bleu-fonce);
+    font-size: 0.94rem;
 }
 
-.testimonial-author span {
-    display: block;
-    font-weight: normal;
-    color: var(--texte-clair);
-    font-size: 0.85rem;
-}
-
-
-/* --- Section "Mes services" (aperçu) --- */
-.home-services {
-    background: white;
-    padding: 35px 30px;
-    margin-top: 25px;
-    border-radius: 15px;
-    text-align: center;
+/* Encart Certificat QR Code */
+.cert-callout {
+    background: #ffffff;
+    border: 1px solid var(--bleu-bordure);
+    border-left: 5px solid var(--or);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 26px;
     box-shadow: var(--ombre-carte);
+    text-align: left;
 }
 
-.home-services h2 {
-    color: var(--titre);
-    font-size: 1.8rem;
-    margin-bottom: 25px;
+.cert-callout h2 {
+    color: var(--bleu-fonce);
+    font-size: clamp(1.25rem, 2.8vw, 1.55rem);
+    margin: 10px 0 10px;
 }
 
-.home-services-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.home-service {
-    padding: 25px 12px;
-    background: var(--fond);
-    border-radius: 12px;
-    transition: transform 0.3s;
-}
-
-.home-service:hover {
-    transform: translateY(-4px);
-}
-
-.home-service span {
-    display: block;
-    font-size: 2.2rem;
-    margin-bottom: 12px;
-}
-
-.home-service h3 {
-    color: var(--titre);
-    font-size: 0.95rem;
-    margin-bottom: 6px;
-}
-
-.home-service p {
-    color: var(--texte-clair);
-    font-size: 0.85rem;
+.cert-callout p {
+    color: var(--texte-moyen);
+    margin-bottom: 16px;
+    max-width: 780px;
 }
 
 
 /* ==========================================================================
-   6. PAGES INTÉRIEURES (À propos, Compétences, Projets, Contact)
+   6. PAGES INTÉRIEURES (BANDEAU, CARTES, CARROUSEL, COMPARATIF)
    ========================================================================== */
-
-/* Bandeau de titre en haut de chaque page */
 .page-header {
-    background: white;
-    padding: 40px 25px;
-    border-radius: 15px;
+    background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+    color: #ffffff;
+    padding: 40px 28px;
+    border-radius: 20px;
     text-align: center;
-    margin-bottom: 25px;
-    box-shadow: var(--ombre-hero);
+    margin-bottom: 26px;
+    box-shadow: 0 12px 30px rgba(0, 51, 128, 0.18);
+}
+
+.page-header .welcome {
+    color: var(--jaune);
 }
 
 .page-header h1 {
-    font-size: 2.3rem;
-    color: var(--titre);
-    margin-bottom: 10px;
+    font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+    color: #ffffff;
+    line-height: 1.18;
+    margin-bottom: 12px;
 }
 
 .page-header p {
-    margin-bottom: 10px;
+    color: #dbeafe;
+    max-width: 740px;
+    margin: 0 auto 12px;
 }
 
 .page-header p:last-child {
-    color: var(--texte-clair);
     margin-bottom: 0;
 }
 
-/* Carte de contenu (page À propos, formulaire...) */
+.page-header .hero-buttons {
+    margin-top: 20px;
+}
+
 .content-card {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 24px;
     box-shadow: var(--ombre-carte);
 }
 
 .content-card h2 {
-    color: var(--bleu);
-    margin-bottom: 18px;
+    color: var(--bleu-fonce);
+    font-size: clamp(1.28rem, 2.8vw, 1.55rem);
+    margin-bottom: 14px;
 }
 
 .content-card p {
     color: var(--texte-moyen);
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
-/* Grille des domaines d'activité (page À propos) */
+.content-card p:last-child {
+    margin-bottom: 0;
+}
+
+.proof-banner {
+    background: var(--bleu-pale);
+    border: 1px solid var(--bleu-bordure);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+}
+
+.proof-banner strong {
+    display: block;
+    color: var(--bleu-fonce);
+    font-size: 1.03rem;
+    margin-bottom: 6px;
+}
+
+.proof-banner p {
+    margin: 0;
+    color: var(--texte);
+    font-size: 0.94rem;
+}
+
 .info-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.info-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
 }
 
 .info-item {
     padding: 20px;
     background: var(--fond);
-    border-radius: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
     border-left: 4px solid var(--bleu);
 }
 
 .info-item h3 {
-    color: var(--titre);
+    color: var(--bleu-fonce);
+    font-size: 1.04rem;
     margin-bottom: 8px;
 }
 
 .info-item p {
     margin-bottom: 0;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
+    color: var(--texte-moyen);
 }
 
-/* --- Chiffre clé (ex. "+150 personnes formées", page À propos) --- */
+/* Bloc comparatif Ce qu'EDC est / n'est pas */
+.compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.compare-card {
+    border-radius: 16px;
+    padding: 22px;
+    border: 1px solid var(--bordure);
+}
+
+.compare-card.is-yes {
+    background: var(--vert-fond);
+    border-color: var(--vert-bordure);
+}
+
+.compare-card.is-no {
+    background: var(--rouge-fond);
+    border-color: var(--rouge-bordure);
+}
+
+.compare-card h3 {
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+}
+
+.compare-card.is-yes h3 {
+    color: var(--vert-texte);
+}
+
+.compare-card.is-no h3 {
+    color: var(--rouge-texte);
+}
+
+.check-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+}
+
+.check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.94rem;
+    color: var(--texte);
+}
+
+.check-list .mark-yes {
+    color: #059669;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+.check-list .mark-no {
+    color: #dc2626;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+/* Chiffre clé (+150 personnes formées) */
 .stat {
     text-align: center;
-    margin: 5px 0 25px;
+    margin: 6px 0 22px;
 }
 
 .stat strong {
     display: block;
-    font-size: 3.2rem;
+    font-size: 3rem;
     line-height: 1.1;
     color: var(--bleu);
 }
 
 .stat span {
-    font-weight: bold;
+    font-weight: 700;
     color: var(--texte-moyen);
 }
 
-/* --- Bannières défilantes 16:9 (page À propos) -------------------------
-   Défilement AUTOMATIQUE, en CSS pur (aucun JavaScript), de la droite
-   vers la gauche, en boucle continue.
-
-   LE PROBLÈME QU'ON CORRIGE ICI
-   La version précédente utilisait :
-       .banniere-track { width: max-content; }
-       .banniere       { flex: 0 0 92vw; max-width: 500px; }
-   Or le "92vw" d'un flex-item peut dépasser la largeur RÉELLE de la carte
-   (sur téléphone : 92 % de l'écran + marges de main + padding de
-   .content-card = débordement). En plus, "gap: 15px" sur le ruban fausse
-   le calcul de translateX(-50%) (5 espaces pour 6 images au lieu de 6) :
-   la boucle saute à chaque tour.
-
-   LA CORRECTION
-   On donne au ruban une largeur EXPLICITE (multiple entier de la fenêtre
-   visible), et chaque bannière une fraction exacte de cette largeur :
-       --nb-bannieres : nombre TOTAL de figures (3 réelles + 3 copies = 6)
-       track : width = 100% × --nb-bannieres
-       banniere : flex-basis = 100% / --nb-bannieres
-   Résultat : chaque bannière = 100 % de la largeur VISIBLE de la carte,
-   quelle que soit la taille de l'écran.
-
-   BOUCLE SANS SAUT
-   On a supprimé le "gap: 15px" (qui faussait le calcul) : l'espacement
-   est maintenant à l'intérieur de chaque bannière via
-   "padding-right: 15px", avec box-sizing: border-box (global).
-   Le ruban vaut 6 × 100 %, sa moitié vaut 3 × 100 % : au moment où on a
-   glissé de -50 %, l'image 4 (= copie de la 1) est pile à la place de
-   la 1. Boucle parfaite.
-
-   VITESSE : 9s pour un tour complet (= 3 bannières × 3 s).
-   Pour ralentir : 15s. Pour accélérer : 6s.
-   ------------------------------------------------------------------------- */
+/* Bannières défilantes 16:9 (page À propos) */
 .banniere-defilante {
     width: 100%;
-    overflow: hidden;           /* cache tout ce qui dépasse de la fenêtre */
+    overflow: hidden;
     padding-bottom: 10px;
 }
 
 .banniere-track {
     display: flex;
-
-    /* Nombre TOTAL de figures dans le ruban.
-       3 images réelles + 3 copies identiques = 6.
-       Si tu ajoutes/retires une image dans about.html, mets à jour ce
-       nombre (et duplique/retire la copie correspondante). */
     --nb-bannieres: 6;
-
-    /* Largeur explicite = 100 % × le nombre de figures.
-       C'est cette largeur qui sert de référence à translateX(-50%). */
     width: calc(100% * var(--nb-bannieres));
-
-    animation: defilement-banniere 9s linear infinite;
+    animation: defilement-banniere 11s linear infinite;
 }
 
-/* Sur pause au survol / au doigt maintenu : permet de lire une légende */
 .banniere-defilante:hover .banniere-track,
 .banniere-track:active {
     animation-play-state: paused;
 }
 
 .banniere {
-    /* Chaque bannière occupe exactement 1/N du ruban, soit 100 % de la
-       largeur visible de .banniere-defilante. */
     flex: 0 0 calc(100% / var(--nb-bannieres));
     margin: 0;
-
-    /* L'espace ENTRE les bannières est mis ici (à la place du "gap" du
-       ruban) : chaque bannière reste strictement de la même largeur,
-       padding compris, ce qui garantit une boucle sans saut. */
     padding-right: 15px;
 }
 
@@ -735,10 +994,7 @@ header.scrolled {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;       /* force le format bannière 16:9 */
-    /* "contain" affiche la photo ENTIÈRE, quitte à laisser une fine bande
-       de couleur si l'original n'est pas parfaitement 16:9. "cover"
-       recadrerait et couperait les bords : à éviter ici. */
+    aspect-ratio: 16 / 9;
     object-fit: contain;
     background: var(--fond);
     border-radius: 12px;
@@ -753,135 +1009,552 @@ header.scrolled {
 }
 
 @keyframes defilement-banniere {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        /* -50% de la largeur du ruban = les 3 images réelles.
-           Ne pas mettre -100% : on reviendrait au point de départ AVANT
-           d'avoir vu les copies, et la boucle sauterait. */
-        transform: translateX(-50%);
-    }
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
 }
 
-/* Confort et accessibilité : si la personne a demandé au système de
-   réduire les animations, on coupe le défilement automatique et on
-   laisse le glissement manuel au doigt / à la souris. */
 @media (prefers-reduced-motion: reduce) {
-    .banniere-track {
-        animation: none;
-    }
-
-    /* On déplace l'ascenseur horizontal sur la fenêtre visible
-       (et non sur le ruban) pour que le doigt puisse balayer. */
+    .banniere-track { animation: none; }
     .banniere-defilante {
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
     }
-
-    .banniere {
-        scroll-snap-align: start;
-    }
+    .banniere { scroll-snap-align: start; }
 }
 
 
 /* ==========================================================================
-   7. COMPÉTENCES / SERVICES / CONTACT
+   7. CATALOGUE DYNAMIQUE API EDC (FORMATIONS & SERVICES)
    ========================================================================== */
+.catalog-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bleu-pale);
+    border: 1px solid var(--bleu-bordure);
+    color: var(--bleu-fonce);
+    font-size: 0.83rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
 
-/* --- Compétences --- */
+.catalog-status.is-live {
+    background: var(--vert-fond);
+    border-color: var(--vert-bordure);
+    color: var(--vert-texte);
+}
+
+.catalog-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.filter-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filter-chip {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    color: var(--texte);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+    background: var(--bleu);
+    border-color: var(--bleu);
+    color: #ffffff;
+}
+
+.filter-chip.chip-free {
+    background: var(--vert-fond);
+    border-color: var(--vert-bordure);
+    color: var(--vert-texte);
+}
+
+.filter-chip.chip-free:hover,
+.filter-chip.chip-free.active {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+    gap: 20px;
+    text-align: left;
+}
+
+.catalog-card {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ombre-carte);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    min-width: 0;
+}
+
+.catalog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ombre-survol);
+}
+
+.catalog-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+    border-bottom: 1px solid var(--bordure);
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.catalog-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.catalog-media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    color: rgba(255, 255, 255, 0.94);
+    text-align: center;
+}
+
+.catalog-media-placeholder .placeholder-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 214, 10, 0.18);
+    border: 1px solid rgba(255, 214, 10, 0.5);
+    color: var(--jaune);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.catalog-media-placeholder .placeholder-title {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.catalog-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.catalog-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.catalog-card h3 {
+    color: var(--bleu-fonce);
+    font-size: 1.12rem;
+    line-height: 1.28;
+    margin-bottom: 8px;
+}
+
+.catalog-card h3 a {
+    color: var(--bleu-fonce);
+    text-decoration: none;
+}
+
+.catalog-card h3 a:hover {
+    color: var(--bleu);
+    text-decoration: underline;
+}
+
+.catalog-desc {
+    color: var(--texte-clair);
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+}
+
+.catalog-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.catalog-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--fond);
+    border: 1px solid var(--bordure);
+    color: var(--texte-moyen);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.catalog-price-block {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--bordure);
+}
+
+.catalog-price {
+    color: var(--bleu);
+    font-weight: 800;
+    font-size: 1.06rem;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.catalog-price.is-free {
+    color: #059669;
+}
+
+.catalog-price-old {
+    color: var(--texte-clair);
+    text-decoration: line-through;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.catalog-duration {
+    color: var(--texte-clair);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.installment-box {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--vert-fond);
+    border: 1px solid var(--vert-bordure);
+    color: var(--vert-texte);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.catalog-curriculum {
+    margin-top: 10px;
+    background: var(--fond);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.catalog-curriculum summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--bleu-fonce);
+}
+
+.catalog-curriculum ul {
+    margin: 8px 0 0 16px;
+    padding: 0;
+    font-size: 0.84rem;
+    color: var(--texte-moyen);
+    display: grid;
+    gap: 4px;
+}
+
+.catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.catalog-actions .btn {
+    flex: 1 1 135px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+}
+
+.catalog-detail-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--bleu);
+    text-decoration: none;
+}
+
+.catalog-detail-link:hover {
+    text-decoration: underline;
+}
+
+/* Squelettes de chargement API */
+.catalog-skeleton {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    overflow: hidden;
+    padding-bottom: 18px;
+}
+
+.skeleton-box {
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: edc-shimmer 1.3s infinite linear;
+}
+
+.skeleton-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 7px;
+    margin: 12px 18px 0;
+}
+
+.skeleton-line.short { width: 42%; }
+.skeleton-line.medium { width: 75%; }
+.skeleton-line.title { height: 20px; width: 85%; }
+
+@keyframes edc-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.catalog-empty {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    color: var(--texte-clair);
+}
+
+
+/* ==========================================================================
+   8. PROJETS / COMPÉTENCES / SERVICES / CONTACT
+   ========================================================================== */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.project-card {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    border-top: 4px solid var(--bleu);
+    border-radius: 16px;
+    padding: 26px 24px;
+    box-shadow: var(--ombre-carte);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ombre-survol);
+}
+
+.project-featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    border: 1px solid var(--bleu-bordure);
+    border-top: 5px solid var(--bleu);
+}
+
+.project-icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+}
+
+.project-card h2 {
+    color: var(--bleu-fonce);
+    font-size: 1.28rem;
+    margin-bottom: 10px;
+}
+
+.project-card p {
+    color: var(--texte-moyen);
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+}
+
+.project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 18px;
+}
+
+.project-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--bleu-pale);
+    color: var(--bleu);
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid var(--bleu-bordure);
+}
+
+.project-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0 20px;
+}
+
+.project-pillar {
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.project-pillar strong {
+    display: block;
+    color: var(--bleu-fonce);
+    font-size: 0.94rem;
+    margin-bottom: 4px;
+}
+
+.project-pillar span {
+    font-size: 0.88rem;
+    color: var(--texte-clair);
+}
+
+/* Compétences */
 .skills-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-top: 25px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
 }
 
 .skill-card {
-    background: white;
-    padding: 28px 22px;
-    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 26px 20px;
+    border-radius: 16px;
     text-align: center;
     box-shadow: var(--ombre-carte);
     border-top: 4px solid var(--bleu);
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .skill-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     box-shadow: var(--ombre-survol);
 }
 
 .skill-icon {
-    font-size: 2.5rem;
-    margin-bottom: 15px;
+    font-size: 2.3rem;
+    margin-bottom: 12px;
 }
 
 .skill-card h2 {
-    color: var(--titre);
-    font-size: 1.25rem;
-    margin-bottom: 12px;
+    color: var(--bleu-fonce);
+    font-size: 1.15rem;
+    margin-bottom: 10px;
 }
 
 .skill-card p {
     color: var(--texte-clair);
-    font-size: 0.95rem;
+    font-size: 0.93rem;
 }
 
-/* --- Services (page services.html) ---
-   4 cartes (une par catégorie). Chaque carte : icône, titre, phrase,
-   liste de services cochés et bouton "Demander ce service". */
+/* Services (grille statique / piliers) */
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
-    margin-top: 25px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
 }
 
 .service-card {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 26px;
+    border-radius: 16px;
     box-shadow: var(--ombre-carte);
     border-top: 4px solid var(--bleu);
-    display: flex;              /* permet d'aligner les boutons en bas des cartes */
+    display: flex;
     flex-direction: column;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .service-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-3px);
     box-shadow: var(--ombre-survol);
 }
 
 .service-icon {
-    font-size: 2.5rem;
-    margin-bottom: 15px;
+    font-size: 2.2rem;
+    margin-bottom: 12px;
 }
 
 .service-card h2 {
-    color: var(--titre);
-    margin-bottom: 10px;
+    color: var(--bleu-fonce);
+    font-size: 1.2rem;
+    margin-bottom: 8px;
 }
 
 .service-card > p {
     color: var(--texte-clair);
-    margin-bottom: 18px;
+    font-size: 0.94rem;
+    margin-bottom: 14px;
 }
 
-/* Liste des services : puces remplacées par des ✓ bleus */
 .service-list {
     list-style: none;
-    margin-bottom: 22px;
-    flex-grow: 1;               /* pousse le bouton vers le bas de la carte */
+    margin-bottom: 20px;
+    flex-grow: 1;
 }
 
 .service-list li {
     position: relative;
-    padding-left: 26px;
-    margin-bottom: 8px;
+    padding-left: 24px;
+    margin-bottom: 7px;
     color: var(--texte-moyen);
+    font-size: 0.93rem;
 }
 
 .service-list li::before {
@@ -889,250 +1562,62 @@ header.scrolled {
     position: absolute;
     left: 0;
     color: var(--bleu);
-    font-weight: bold;
+    font-weight: 800;
 }
 
-.service-card .btn {
-    align-self: flex-start;
-}
-
-/* --- Formations (page formations.html) ---
-   Chaque session (Enseignants / Particuliers) est une .content-card classique,
-   avec un ou plusieurs blocs .formation-prix au-dessus du formulaire. */
-.formation-prix {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: var(--bleu-pale);
-    color: var(--bleu-fonce);
-    padding: 14px 18px;
-    border-radius: 10px;
-    margin-bottom: 15px;
-}
-
-.formation-prix strong {
-    font-size: 1.4rem;
-}
-
-.formation-prix span {
-    color: var(--texte-moyen);
-    font-size: 0.9rem;
-}
-
-/* Cases à cocher / boutons radio des formulaires de formation */
-.form-checkboxes {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-.form-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 14px;
-    background: var(--fond);
-    border-radius: 8px;
-    font-weight: normal;        /* annule le gras hérité de "label" */
-    cursor: pointer;
-}
-
-.form-checkbox input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--bleu);  /* colore la case/le rond cochés en bleu */
-    flex-shrink: 0;
-}
-
-/* Message d'erreur affiché par main.js si aucune formation n'est cochée */
-.form-erreur {
-    color: #b91c1c;
-    font-size: 0.9rem;
-    margin-top: 8px;
-}
-
-/* Cartes détaillées des formations (formations.html).
-   Structure : .formation-item-header (case + titre, alignés sur une ligne)
-   puis .formation-item-details (objectif + programme) en dessous. */
-.formations-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 8px;
-}
-
-.formation-item {
-    background: var(--fond);
-    border-radius: 10px;
-    padding: 14px 16px;
-    border: 2px solid transparent;
-    transition: border-color 0.15s, background 0.15s;
-}
-
-/* Mise en valeur quand la case est cochée (classe ajoutée par main.js,
-   plus fiable sur tous les navigateurs que le sélecteur CSS :has). */
-.formation-item.est-cochee {
-    border-color: var(--bleu);
-    background: var(--bleu-pale);
-}
-
-/* Ligne d'en-tête : case + titre à gauche (.formation-item-check),
-   bouton "Voir le programme" à droite (.formation-item-toggle). Les
-   détails (.formation-item-details) sont repliés par défaut pour éviter
-   un défilement trop long : main.js ajoute la classe "ouverte" au clic
-   sur le bouton. */
-.formation-item-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px 12px;
-}
-
-.formation-item-check {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    flex: 1 1 200px;        /* passe sur sa propre ligne si trop à l'étroit */
-    min-width: 0;
-    font-weight: normal;    /* annule le gras hérité de "label" */
-    cursor: pointer;
-}
-
-.formation-item-check input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    margin-top: 2px;
-    accent-color: var(--bleu);
-    flex-shrink: 0;         /* la case garde sa taille, ne se compresse jamais */
-    cursor: pointer;
-}
-
-.formation-item-title {
-    font-weight: bold;
-    color: var(--titre);
-    font-size: 1.02rem;
-    line-height: 1.3;
-}
-
-.formation-item-toggle {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    margin-left: auto;      /* reste aligné à droite, même si replié sur sa propre ligne */
-    background: none;
-    border: none;
-    color: var(--bleu);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 2px 0;
-    white-space: nowrap;
-}
-
-.formation-item-toggle .chevron {
-    display: inline-block;
-    transition: transform 0.2s;
-}
-
-.formation-item.ouverte .formation-item-toggle .chevron {
-    transform: rotate(180deg);
-}
-
-.formation-item-details {
-    display: none;
-    margin-top: 10px;
-    padding-left: 34px;    /* aligné sous le titre, pas sous la case */
-}
-
-.formation-item.ouverte .formation-item-details {
-    display: block;
-}
-
-.formation-item-objectif {
-    color: var(--texte-moyen);
-    font-size: 0.92rem;
-    margin-bottom: 8px;
-}
-
-.formation-item-programme-titre {
-    font-weight: 600;
-    color: var(--titre);
-    font-size: 0.9rem;
-    margin-bottom: 4px;
-}
-
-.formation-item-programme {
-    margin: 0;
-    padding-left: 18px;
-    color: var(--texte-moyen);
-    font-size: 0.88rem;
-    line-height: 1.55;
-}
-
-.formation-item-programme li {
-    margin-bottom: 3px;
-}
-
-@media (max-width: 480px) {
-    .formation-item-details {
-        padding-left: 0;   /* plus de place sur petit écran : pleine largeur */
-    }
-}
-
-/* --- Contact --- */
+/* Contact */
 .contact-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    margin-top: 25px;
-    margin-bottom: 25px;   /* espace avant le formulaire (ajouté) */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+    margin: 22px 0 26px;
 }
 
 .contact-card {
-    background: white;
-    padding: 30px 22px;
-    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid var(--bordure);
+    padding: 24px 20px;
+    border-radius: 16px;
     text-align: center;
     box-shadow: var(--ombre-carte);
     border-top: 4px solid var(--bleu);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .contact-icon {
-    font-size: 2.5rem;
-    margin-bottom: 15px;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
 }
 
 .contact-card h2 {
-    color: var(--titre);
-    margin-bottom: 10px;
+    color: var(--bleu-fonce);
+    font-size: 1.12rem;
+    margin-bottom: 8px;
 }
 
 .contact-card p {
     color: var(--texte-clair);
-    margin-bottom: 20px;
-}
-
-.contact-card .btn {
-    margin-top: 5px;
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+    flex-grow: 1;
 }
 
 
 /* ==========================================================================
-   8. FORMULAIRE DE SERVICE (NOUVEAU)
-   Utilisé dans contact.html ; logique dans js/main.js
+   9. FORMULAIRE DE SERVICE WHATSAPP
    ========================================================================== */
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .form-group label {
     display: block;
-    font-weight: bold;
-    color: var(--titre);
+    font-weight: 700;
+    color: var(--bleu-fonce);
     margin-bottom: 6px;
+    font-size: 0.94rem;
 }
 
 .form-group input,
@@ -1141,29 +1626,29 @@ header.scrolled {
     width: 100%;
     padding: 12px 14px;
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 0.98rem;
     color: var(--texte);
     background: var(--fond);
-    border: 2px solid transparent;
-    border-radius: 8px;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
 }
 
 .form-group textarea {
-    min-height: 130px;
+    min-height: 125px;
     resize: vertical;
 }
 
-/* Contour visible au clavier / au toucher : important pour l'accessibilité */
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
     outline: none;
     border-color: var(--bleu);
-    background: white;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12);
 }
 
 .form-note {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--texte-clair);
     margin-top: 12px;
     margin-bottom: 0;
@@ -1171,252 +1656,202 @@ header.scrolled {
 
 
 /* ==========================================================================
-   9. PIED DE PAGE
-   Le HTML est dans components/footer.html
+   10. PIED DE PAGE (ALIGNÉ SUR LE SITE EDC)
    ========================================================================== */
 footer {
-    text-align: center;
-    padding: 25px;
-    margin-top: 40px;
+    padding: 44px 18px 26px;
+    margin-top: 44px;
     background: var(--pied);
-    color: white;
-}
-
-.footer-content {
-    max-width: 1200px;
-    margin: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
-}
-
-.footer-brand {
-    text-align: left;
-}
-
-.footer-brand h2 {
-    margin-bottom: 8px;
-}
-
-.footer-brand p {
     color: var(--pied-texte);
-    max-width: 500px;
 }
 
-/* Lien vers EDC, sous la bio du pied de page */
-.footer-edc-link {
-    display: inline-block;
-    margin-top: 10px;
-    color: white;
-    font-weight: bold;
+.footer-grid {
+    max-width: 1140px;
+    margin: 0 auto 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 26px;
+}
+
+.footer-col h3 {
+    color: #ffffff;
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+.footer-col p {
+    color: var(--pied-muted);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.footer-col-links {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.9rem;
+}
+
+.footer-col a {
+    color: var(--pied-texte);
     text-decoration: none;
-    font-size: 0.95rem;
 }
 
-.footer-edc-link:hover {
-    color: var(--bleu-pied-survol);
+.footer-col a:hover {
+    color: var(--jaune);
     text-decoration: underline;
 }
 
-.footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-}
-
-.footer-links a {
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.footer-links a:hover {
-    color: var(--bleu-pied-survol);
+.footer-edc-cta {
+    margin-top: 8px;
+    width: fit-content;
 }
 
 .footer-bottom {
-    max-width: 1200px;
-    margin: 25px auto 0;
-    padding-top: 20px;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding-top: 18px;
     border-top: 1px solid var(--pied-bordure);
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.86rem;
+    color: var(--pied-muted);
 }
 
-.footer-bottom p {
-    margin: 0;
+.footer-bottom strong {
+    color: var(--jaune);
 }
 
 
 /* ==========================================================================
-   10. RESPONSIVE — TÉLÉPHONES (écrans de 700px de large ou moins)
-   ⚠ Ce bloc doit rester LE DERNIER du fichier.
-   Tout nouveau style "téléphone" s'ajoute ici.
+   11. RESPONSIVE (TOUJOURS EN DERNIER)
    ========================================================================== */
-@media (max-width: 700px) {
-
-    /* --- Navigation : logo + bouton hamburger, menu déroulant --- */
-    header {
-        padding: 12px 16px;       /* en-tête plus fin sur téléphone */
-    }
-
-    header.scrolled {
-        padding: 8px 16px;
-    }
-
-    .logo {
-        font-size: 1.2rem;
-        gap: 8px;
-    }
-
-    .logo-photo {
-        width: 30px;
-        height: 30px;
-    }
-
+@media (max-width: 920px) {
     .navbar {
         flex-wrap: wrap;
-        gap: 12px;
     }
 
     .menu-toggle {
-        display: block;
+        display: inline-flex;
     }
 
     .nav-links {
-        display: none;            /* caché tant que le bouton n'est pas touché */
+        display: none;
         width: 100%;
         flex-direction: column;
         align-items: stretch;
         gap: 6px;
-        /* Si l'écran est petit, le menu défile au lieu de dépasser */
+        padding-top: 12px;
+        border-top: 1px solid var(--bordure);
         max-height: calc(100vh - 90px);
         overflow-y: auto;
     }
 
     .nav-links.open {
-        display: flex;            /* classe ajoutée/retirée par main.js */
+        display: flex;
     }
 
-    .nav-links a {
-        text-align: center;
-        font-size: 1rem;
-        padding: 12px 8px;
-        border-radius: 10px;
+    .nav-links a:not(.btn) {
+        padding: 10px 12px;
     }
 
-    /* --- Accueil --- */
+    .nav-links .nav-cta {
+        margin-left: 0;
+        margin-top: 4px;
+        width: 100%;
+    }
+
+    .skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    main {
+        margin: 18px auto 28px;
+        padding: 0 14px;
+    }
+
     .hero {
-        padding: 30px 18px;
-    }
-
-    .hero h1 {
-        font-size: 2rem;
-    }
-
-    .hero h3 {
-        font-size: 1rem;
-    }
-
-    .intro {
-        font-size: 0.95rem;
+        padding: 28px 18px;
     }
 
     .profile-photo {
-        width: 150px;
-        height: 150px;
+        width: 132px;
+        height: 132px;
     }
 
-    .home-skills {
-        padding: 30px 18px;
+    .hero-buttons {
+        flex-direction: column;
     }
 
-    .home-skills-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .hero-buttons .btn,
+    .edc-band-actions .btn {
+        width: 100%;
     }
 
-    .home-testimonials {
-        padding: 30px 18px;
+    .edc-band {
+        padding: 26px 18px;
+        border-radius: 16px;
     }
 
+    .trust-grid,
+    .compare-grid,
+    .info-grid,
+    .info-grid-3,
+    .projects-grid,
+    .project-pillars,
+    .services-grid,
+    .skills-grid,
     .testimonials-grid {
         grid-template-columns: 1fr;
     }
 
-    .home-services {
-        padding: 30px 18px;
+    .home-skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .home-services-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    /* --- Pages intérieures --- */
-    .page-header {
-        padding: 30px 18px;
-    }
-
-    .page-header h1 {
-        font-size: 2rem;
-    }
-
+    .home-section,
+    .home-about,
+    .home-skills,
+    .home-testimonials,
+    .home-services,
     .content-card {
-        padding: 22px 18px;
+        padding: 22px 16px;
+        border-radius: 15px;
     }
 
-    .info-grid {
-        grid-template-columns: 1fr;
+    .page-header {
+        padding: 28px 18px;
+        border-radius: 16px;
     }
 
-    .skills-grid {
-        grid-template-columns: 1fr;
+    .section-head {
+        align-items: stretch;
     }
 
-    .skill-card {
-        padding: 25px 20px;
+    .section-head .btn {
+        width: 100%;
     }
 
-    .services-grid {
-        grid-template-columns: 1fr;
+    .filter-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
     }
 
-    .service-card {
-        padding: 25px 20px;
-    }
-
-    .contact-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .contact-card {
-        padding: 25px 20px;
-    }
-
-    /* --- Pied de page --- */
-    .footer-content {
+    .footer-bottom {
         flex-direction: column;
         text-align: center;
     }
 
-    .footer-brand {
-        text-align: center;
-    }
-
-    .footer-links {
-        gap: 10px;
-    }
-
-    .footer-links a {
-        font-size: 0.9rem;
-    }
-
-    /* --- Barre de navigation du bas (style application) ---
-       Place pour son propre contenu + la zone "encoche" des téléphones
-       récents (env(safe-area-inset-bottom) = 0 sur les téléphones sans
-       encoche, donc sans risque ailleurs). */
+    /* Barre de navigation basse mobile */
     body {
-        padding-bottom: calc(60px + env(safe-area-inset-bottom));
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
     }
 
     .bottom-nav {
@@ -1426,23 +1861,10 @@ footer {
         right: 0;
         bottom: 0;
         z-index: 1000;
-        background: white;
-        border-top: 1px solid #e5e7eb;
-        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+        background: #ffffff;
+        border-top: 1px solid var(--bordure);
+        box-shadow: 0 -4px 15px rgba(15, 23, 42, 0.08);
         padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    }
-
-    /* Le bouton flottant remonte au-dessus de la barre du bas (60px + marge) */
-    .whatsapp-flottant {
-        right: 16px;
-        bottom: calc(76px + env(safe-area-inset-bottom));
-        width: 50px;
-        height: 50px;
-    }
-
-    .whatsapp-flottant svg {
-        width: 24px;
-        height: 24px;
     }
 
     .bottom-nav a {
@@ -1455,26 +1877,25 @@ footer {
         padding: 6px 2px;
         color: var(--texte-clair);
         text-decoration: none;
-        font-size: 0.7rem;
-        font-weight: bold;
+        font-size: 0.72rem;
+        font-weight: 700;
         border-radius: 10px;
         transition: color 0.2s, background 0.2s;
     }
 
     .bottom-nav a svg {
-        width: 22px;
-        height: 22px;
+        width: 21px;
+        height: 21px;
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.8;
+        stroke-width: 1.9;
         stroke-linecap: round;
         stroke-linejoin: round;
     }
 
-    /* Icône EDC : la mini-icône de l'app plutôt qu'un pictogramme */
     .bottom-nav-edc img {
-        width: 22px;
-        height: 22px;
+        width: 21px;
+        height: 21px;
         border-radius: 6px;
     }
 
@@ -1484,12 +1905,14 @@ footer {
         color: var(--bleu);
     }
 
-    /* Page courante (classe ajoutée par main.js, même logique que le menu du haut) */
     .bottom-nav a.active {
         color: var(--bleu);
     }
 
-    .bottom-nav a.active svg {
-        stroke-width: 2.2;
+    .whatsapp-flottant {
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        padding: 10px 14px;
+        font-size: 0.84rem;
     }
 }

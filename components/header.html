@@ -1,18 +1,17 @@
 <!--
-  components/header.html — MENU UNIQUE DU SITE
+  components/header.html — MENU UNIQUE DU PORTFOLIO (Francis Eboah · Fondateur d'EDC)
   Chargé automatiquement dans <header id="site-header"> par js/main.js.
-  Pour ajouter / renommer une page du menu : modifier UNIQUEMENT ce fichier.
-  (Pense aussi à modifier footer.html, qui a sa propre liste de liens.)
-  Ne mets ici ni <html>, ni <head>, ni <body> : seulement le morceau de menu.
 -->
 <nav class="navbar" aria-label="Navigation principale">
 
     <a href="index.html" class="logo">
-        <img src="assets/francis-eboah.png" alt="" class="logo-photo">
-        Francis Eboah
+        <img src="assets/francis-eboah.png" alt="" class="logo-photo" width="40" height="40">
+        <span class="logo-text">
+            <span class="logo-name">Francis Eboah</span>
+            <span class="logo-sub">Fondateur d’EDC</span>
+        </span>
     </a>
 
-    <!-- Bouton visible uniquement sur téléphone (voir style.css, section 10) -->
     <button
         type="button"
         class="menu-toggle"
@@ -20,16 +19,25 @@
         aria-expanded="false"
         aria-controls="nav-links"
     >
-        ☰
+        ☰ Menu
     </button>
 
     <div class="nav-links" id="nav-links">
         <a href="index.html">Accueil</a>
         <a href="about.html">À propos</a>
+        <a href="projects.html">Projets</a>
         <a href="skills.html">Compétences</a>
-        <a href="services.html">Services</a>
         <a href="formations.html">Formations</a>
+        <a href="services.html">Services</a>
         <a href="contact.html">Contact</a>
+        <a
+            href="https://excellencedc.alwaysdata.net/telecharger"
+            class="btn btn-jaune nav-cta"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            📱 App EDC
+        </a>
     </div>
 
 </nav>

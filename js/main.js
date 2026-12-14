@@ -1,89 +1,211 @@
 /* ==========================================================================
-   main.js — JavaScript UNIQUE du portfolio de Francis Eboah
+   main.js — JavaScript UNIQUE du portfolio de Francis Eboah (Fondateur d'EDC)
 
    CONTENU
-     1. Configuration
-     2. Chargement du header et du footer (components/)
-     3. Lien actif dans le menu
-     4. Menu mobile (hamburger)
-     5. En-tête fixe (ombre + version compacte au défilement)
-     6. Année automatique dans le pied de page
-     7. Formulaire de service -> message WhatsApp
-     8. Formulaires de formation -> message WhatsApp (formations.html)
-     9. Favicon (icône de l'onglet)
-     10. Démarrage
+     1. Configuration centrale (URLs EDC, API, WhatsApp, PWA)
+     2. Utilitaires sûrs (formatage FCFA, URLs, création DOM anti-XSS, cache API)
+     3. Chargement des composants partagés (header, footer, bottom-nav)
+     4. Navigation active, menu mobile, en-tête fixe & année
+     5. Synchronisation dynamique de la config EDC (/api/v1/config)
+     6. Catalogue dynamique Formations (/api/v1/formations) + secours statique
+     7. Catalogue dynamique Services (/api/v1/services) + secours statique
+     8. Aperçu dynamique sur l'accueil (index.html)
+     9. Formulaire de demande de service -> WhatsApp (contact.html)
+     10. PWA, favicon & bouton WhatsApp flottant
+     11. Démarrage
 
-   Chargé dans chaque page avec :  <script src="js/main.js" defer></script>
-   ("defer" = le script attend que le HTML soit lu avant de s'exécuter)
+   Chargé dans chaque page avec : <script src="js/main.js" defer></script>
    ========================================================================== */
 
-"use strict"; // mode strict : signale certaines erreurs de code au lieu de les ignorer
+"use strict";
 
 
-/* ---------- 1. CONFIGURATION ----------
-   Valeurs à modifier ici si elles changent. */
+/* ---------- 1. CONFIGURATION ---------- */
 const CONFIG = {
-    // Numéro WhatsApp au format international, sans "+" ni espaces
+    edcUrl: "https://excellencedc.alwaysdata.net",
+    edcApiBase: "https://excellencedc.alwaysdata.net/api/v1",
+    edcDownloadUrl: "https://excellencedc.alwaysdata.net/telecharger",
+    edcFormationsUrl: "https://excellencedc.alwaysdata.net/formations",
+    edcServicesUrl: "https://excellencedc.alwaysdata.net/services",
+    edcVerifyUrl: "https://excellencedc.alwaysdata.net/verifier-certificat",
     whatsappNumber: "2250748746140",
-    // Identifiant du compte marchand Wave (page formations.html, section 8)
-    waveMarchand: "M_ci_eHBwfy2zeGi-",
-    // Lien du groupe WhatsApp de la communauté EDC (repris dans les messages
-    // de formations.html, section 8, et le bouton du pied de page)
     lienCommunaute: "https://chat.whatsapp.com/JefwyV0An08DUR2MvyoDQ3",
-    // Dossier des morceaux de page réutilisables
     componentsPath: "components/",
-    // Icône affichée dans l'onglet du navigateur
-    faviconPath: "assets/favicon.svg"
+    faviconPath: "assets/favicon.svg",
+    apiTimeoutMs: 8000,
+    apiCacheTtlMs: 5 * 60 * 1000
 };
 
-
-/* ---------- 1bis. CONFIGURATION PWA (application installable) ----------
-   Regroupé ici pour rester facile à retrouver / modifier d'un bloc. */
 const CONFIG_PWA = {
     manifestPath: "manifest.json",
     serviceWorkerPath: "sw.js",
-    themeColor: "#000f6e",           // bleu foncé du logo EDC (identique à manifest.json)
+    themeColor: "#003380",
     appleTouchIcon: "assets/apple-touch-icon.png",
-    nomAffiche: "EDC"                // nom court sous l'icône une fois installée
+    nomAffiche: "Francis · EDC"
+};
+
+const NOMS_PAGES = {
+    index: "Accueil",
+    about: "À propos",
+    projects: "Projets & Écosystème EDC",
+    skills: "Compétences",
+    formations: "Formations EDC",
+    services: "Services numériques",
+    contact: "Contact"
 };
 
 
-/* ---------- 2. CHARGEMENT DES COMPOSANTS ----------
-   Va chercher un fichier HTML (ex. components/header.html) et l'insère
-   dans l'élément de la page qui porte l'identifiant donné.
-   ⚠ fetch() ne fonctionne pas si on ouvre la page par double-clic (file://).
-     Il faut un serveur : extension "Live Server" de VS Code, ou
-     python -m http.server, ou le site publié sur GitHub Pages. */
-async function chargerComposant(idConteneur, fichier, contenuSecours) {
-    const conteneur = document.getElementById(idConteneur);
-    if (!conteneur) return; // la page n'a pas ce conteneur : on ne fait rien
+/* ---------- 2. UTILITAIRES SÛRS & APPELS API ---------- */
+function creerElement(tag, options) {
+    const el = document.createElement(tag);
+    if (!options) return el;
+
+    if (options.className) el.className = options.className;
+    if (options.text !== undefined) el.textContent = String(options.text);
+    if (options.attrs) {
+        Object.keys(options.attrs).forEach(function (cle) {
+            const val = options.attrs[cle];
+            if (val !== null && val !== undefined) {
+                el.setAttribute(cle, String(val));
+            }
+        });
+    }
+    if (options.children) {
+        options.children.forEach(function (enfant) {
+            if (enfant) el.appendChild(enfant);
+        });
+    }
+    return el;
+}
+
+function formaterFcfa(montant) {
+    const n = Number(montant);
+    if (!Number.isFinite(n)) return "";
+    return Math.round(n).toLocaleString("fr-FR") + " FCFA";
+}
+
+function tronquerTexte(texte, limite) {
+    const propre = String(texte || "").trim();
+    if (propre.length <= limite) return propre;
+    return propre.slice(0, limite).replace(/\s+\S*$/, "") + "…";
+}
+
+function resoudreUrlEdc(chemin) {
+    if (!chemin || typeof chemin !== "string") return null;
+    const propre = chemin.trim();
+    if (!propre) return null;
+    if (/^https?:\/\//i.test(propre)) return propre;
+    if (propre.startsWith("/")) return CONFIG.edcUrl + propre;
+    return CONFIG.edcUrl + "/" + propre;
+}
+
+function lienWhatsapp(message) {
+    const chiffres = String(CONFIG.whatsappNumber || "").replace(/\D+/g, "");
+    const base = "https://wa.me/" + (chiffres || "2250748746140");
+    return message ? base + "?text=" + encodeURIComponent(message) : base;
+}
+
+function lireCacheSession(cle) {
+    try {
+        const brut = sessionStorage.getItem(cle);
+        if (!brut) return null;
+        const objet = JSON.parse(brut);
+        if (!objet || typeof objet.ts !== "number") return null;
+        if (Date.now() - objet.ts > CONFIG.apiCacheTtlMs) {
+            sessionStorage.removeItem(cle);
+            return null;
+        }
+        return objet.data;
+    } catch (_e) {
+        return null;
+    }
+}
+
+function ecrireCacheSession(cle, data) {
+    try {
+        sessionStorage.setItem(cle, JSON.stringify({ ts: Date.now(), data: data }));
+    } catch (_e) {
+        // Navigation privée ou quota atteint : on ignore sans bloquer.
+    }
+}
+
+async function chargerApiEdc(endpoint) {
+    const cleCache = "edc_api_v1_" + endpoint;
+    const enCache = lireCacheSession(cleCache);
+    if (enCache !== null) {
+        return enCache;
+    }
+
+    const controleur = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const minuterie = controleur
+        ? window.setTimeout(function () { controleur.abort(); }, CONFIG.apiTimeoutMs)
+        : null;
 
     try {
-        const reponse = await fetch(CONFIG.componentsPath + fichier);
+        const reponse = await fetch(CONFIG.edcApiBase + endpoint, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controleur ? controleur.signal : undefined
+        });
+
         if (!reponse.ok) {
             throw new Error("HTTP " + reponse.status);
         }
+
+        const json = await reponse.json();
+        const data = json && Object.prototype.hasOwnProperty.call(json, "data") ? json.data : json;
+        ecrireCacheSession(cleCache, data);
+        return data;
+    } finally {
+        if (minuterie !== null) window.clearTimeout(minuterie);
+    }
+}
+
+
+/* ---------- 3. CHARGEMENT DES COMPOSANTS ---------- */
+async function chargerComposant(idConteneur, fichier, contenuSecours) {
+    const conteneur = document.getElementById(idConteneur);
+    if (!conteneur) return;
+
+    try {
+        const reponse = await fetch(CONFIG.componentsPath + fichier);
+        if (!reponse.ok) throw new Error("HTTP " + reponse.status);
         conteneur.innerHTML = await reponse.text();
     } catch (erreur) {
-        // Échec (fichier absent, ouverture en file://, hors-ligne...) :
-        // on affiche un contenu minimal pour que le site reste utilisable.
         console.error("Impossible de charger " + fichier + " :", erreur);
         conteneur.innerHTML = contenuSecours;
     }
 }
 
+async function chargerBarreDuBas() {
+    try {
+        const reponse = await fetch(CONFIG.componentsPath + "bottom-nav.html");
+        if (!reponse.ok) throw new Error("HTTP " + reponse.status);
+        const conteneur = document.createElement("div");
+        conteneur.innerHTML = await reponse.text();
+        if (conteneur.firstElementChild) {
+            document.body.appendChild(conteneur.firstElementChild);
+        }
+    } catch (erreur) {
+        console.error("Impossible de charger bottom-nav.html :", erreur);
+    }
+}
 
-/* ---------- 3. LIEN ACTIF DANS LE MENU ----------
-   Compare le nom de la page courante avec chaque lien du menu.
-   On retire ".html" pour que ça marche aussi avec l'URL "/about". */
+
+/* ---------- 4. NAVIGATION ACTIVE, MENU MOBILE & EN-TÊTE FIXE ---------- */
+function obtenirPageCourante() {
+    const segment = (window.location.pathname.split("/").pop() || "index")
+        .replace(/\.html$/i, "");
+    return segment || "index";
+}
+
 function marquerLienActif() {
-    const pageCourante = (window.location.pathname.split("/").pop() || "index")
-        .replace(".html", "");
+    const pageCourante = obtenirPageCourante();
 
-    // Même logique pour le menu du haut ET la barre du bas (ils partagent
-    // le même système de pastille/couleur "active", voir style.css).
     document.querySelectorAll(".nav-links a, .bottom-nav a").forEach(function (lien) {
-        const cible = lien.getAttribute("href").replace(".html", "");
+        const href = lien.getAttribute("href") || "";
+        if (!href || /^https?:\/\//i.test(href) || href.startsWith("#")) return;
+        const cible = href.split("#")[0].split("?")[0].replace(/\.html$/i, "") || "index";
         if (cible === pageCourante) {
             lien.classList.add("active");
             lien.setAttribute("aria-current", "page");
@@ -91,57 +213,40 @@ function marquerLienActif() {
     });
 }
 
-
-/* ---------- 4. MENU MOBILE ----------
-   Le bouton ☰ ajoute / retire la classe "open" sur la liste des liens.
-   Le CSS (style.css, section 10) affiche ou cache le menu selon cette classe.
-   Le menu se referme aussi : au clic sur un lien, au clic en dehors de
-   l'en-tête, avec la touche Échap, et quand on repasse en affichage large.
-   ⚠ À appeler APRÈS le chargement du header, sinon le bouton n'existe pas encore. */
 function initialiserMenuMobile() {
     const entete = document.getElementById("site-header");
     const bouton = document.querySelector(".menu-toggle");
     const liens = document.querySelector(".nav-links");
     if (!entete || !bouton || !liens) return;
 
-    // Ouvre (true) ou ferme (false) le menu et synchronise le bouton
     function definirEtat(ouvert) {
         liens.classList.toggle("open", ouvert);
         bouton.setAttribute("aria-expanded", String(ouvert));
         bouton.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
-        bouton.textContent = ouvert ? "✕" : "☰";
+        bouton.textContent = ouvert ? "✕ Fermer" : "☰ Menu";
     }
 
     bouton.addEventListener("click", function () {
         definirEtat(!liens.classList.contains("open"));
     });
 
-    // Clic sur un lien du menu -> on referme
     liens.addEventListener("click", function (evenement) {
         if (evenement.target.closest("a")) definirEtat(false);
     });
 
-    // Clic ailleurs dans la page -> on referme
     document.addEventListener("click", function (evenement) {
         if (!entete.contains(evenement.target)) definirEtat(false);
     });
 
-    // Touche Échap -> on referme
     document.addEventListener("keydown", function (evenement) {
         if (evenement.key === "Escape") definirEtat(false);
     });
 
-    // Passage en affichage large (rotation du téléphone, PC...) -> on referme
-    window.matchMedia("(min-width: 701px)").addEventListener("change", function () {
+    window.matchMedia("(min-width: 921px)").addEventListener("change", function () {
         definirEtat(false);
     });
 }
 
-
-/* ---------- 5. EN-TÊTE FIXE ----------
-   Le positionnement fixe est fait en CSS (position: sticky).
-   Ici, on ajoute la classe "scrolled" dès qu'on a défilé de quelques pixels :
-   le CSS en fait une version plus compacte avec une ombre. */
 function initialiserEnteteFixe() {
     const entete = document.getElementById("site-header");
     if (!entete) return;
@@ -150,32 +255,628 @@ function initialiserEnteteFixe() {
         entete.classList.toggle("scrolled", window.scrollY > 10);
     }
 
-    // { passive: true } : indique au navigateur que le défilement ne sera pas
-    // bloqué par ce code -> défilement plus fluide sur téléphone
     window.addEventListener("scroll", mettreAJour, { passive: true });
-    mettreAJour(); // état correct dès le chargement (page rechargée en bas)
+    mettreAJour();
 }
 
-
-/* ---------- 6. ANNÉE AUTOMATIQUE ---------- */
 function mettreAJourAnnee() {
     const annee = document.getElementById("annee");
-    if (annee) annee.textContent = new Date().getFullYear();
+    if (annee) annee.textContent = String(new Date().getFullYear());
 }
 
 
-/* ---------- 7. FORMULAIRE DE SERVICE -> WHATSAPP ----------
-   Présent uniquement dans contact.html (id="form-service").
-   Au clic sur "Envoyer", on construit un message structuré
-   et on ouvre WhatsApp avec ce message déjà écrit.
-   Aucun serveur n'est nécessaire : rien n'est stocké, le visiteur
-   envoie lui-même le message depuis son WhatsApp. */
+/* ---------- 5. SYNCHRONISATION DE LA CONFIG EDC (/api/v1/config) ---------- */
+async function synchroniserConfigEdc() {
+    try {
+        const data = await chargerApiEdc("/config");
+        if (!data || typeof data !== "object") return;
+
+        if (data.contact) {
+            if (data.contact.whatsapp) {
+                const digits = String(data.contact.whatsapp).replace(/\D+/g, "");
+                if (digits.length >= 8) {
+                    CONFIG.whatsappNumber = digits;
+                    document.querySelectorAll("[data-edc-wa-link]").forEach(function (a) {
+                        const msg = a.getAttribute("data-edc-wa-msg") || "";
+                        a.setAttribute("href", lienWhatsapp(msg));
+                    });
+                }
+            }
+            if (data.contact.whatsapp_group_url && /^https?:\/\//i.test(data.contact.whatsapp_group_url)) {
+                CONFIG.lienCommunaute = data.contact.whatsapp_group_url;
+                document.querySelectorAll("[data-edc-community-link]").forEach(function (a) {
+                    a.setAttribute("href", CONFIG.lienCommunaute);
+                });
+            }
+        }
+
+        if (data.latest_app_version) {
+            document.querySelectorAll("[data-edc-app-version]").forEach(function (el) {
+                el.textContent = "v" + String(data.latest_app_version).replace(/^v/i, "");
+            });
+        }
+    } catch (_erreur) {
+        // Configuration par défaut déjà valide : aucun impact utilisateur.
+    }
+}
+
+
+/* ---------- 6. RENDU DES CARTES CATALOGUE EDC (ANTI-XSS) ---------- */
+function construireMediaCarte(imageUrl, labelBadge, titre, lienCible) {
+    const lien = creerElement("a", {
+        className: "catalog-media",
+        attrs: {
+            href: lienCible,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            "aria-label": "Voir le détail de " + titre + " sur EDC"
+        }
+    });
+
+    function afficherPlaceholder() {
+        lien.textContent = "";
+        const ph = creerElement("div", {
+            className: "catalog-media-placeholder",
+            children: [
+                creerElement("span", { className: "placeholder-badge", text: labelBadge }),
+                creerElement("span", { className: "placeholder-title", text: tronquerTexte(titre, 48) })
+            ]
+        });
+        lien.appendChild(ph);
+    }
+
+    const urlResolue = resoudreUrlEdc(imageUrl);
+    if (urlResolue) {
+        const img = creerElement("img", {
+            attrs: {
+                src: urlResolue,
+                alt: titre,
+                loading: "lazy"
+            }
+        });
+        img.addEventListener("error", afficherPlaceholder);
+        lien.appendChild(img);
+    } else {
+        afficherPlaceholder();
+    }
+
+    return lien;
+}
+
+function construireCarteFormation(formation, compact) {
+    const titre = String(formation.title || "Formation EDC");
+    const slug = String(formation.slug || "");
+    const lienFiche = slug
+        ? CONFIG.edcFormationsUrl + "/" + encodeURIComponent(slug)
+        : CONFIG.edcFormationsUrl;
+    const isFree = Boolean(formation.is_free) || Number(formation.price) <= 0;
+    const discount = Number(formation.discount_percent || 0);
+    const moduleNom = formation.module && formation.module.name ? String(formation.module.name) : "Formation EDC";
+
+    const carte = creerElement("article", { className: "catalog-card" });
+    carte.appendChild(construireMediaCarte(formation.image_url, "EDC · " + moduleNom, titre, lienFiche));
+
+    const corps = creerElement("div", { className: "catalog-body" });
+
+    // Badges
+    const badges = creerElement("div", { className: "catalog-badges" });
+    badges.appendChild(creerElement("span", { className: "tag", text: moduleNom }));
+    if (isFree) {
+        badges.appendChild(creerElement("span", { className: "tag tag-vert", text: "✨ Gratuit" }));
+    }
+    if (!isFree && discount > 0) {
+        badges.appendChild(creerElement("span", { className: "tag tag-jaune", text: "PROMO -" + discount + "%" }));
+    }
+    corps.appendChild(badges);
+
+    // Titre
+    const h3 = creerElement("h3", {
+        children: [
+            creerElement("a", {
+                text: titre,
+                attrs: { href: lienFiche, target: "_blank", rel: "noopener noreferrer" }
+            })
+        ]
+    });
+    corps.appendChild(h3);
+
+    // Description
+    if (formation.description) {
+        corps.appendChild(creerElement("p", {
+            className: "catalog-desc",
+            text: tronquerTexte(formation.description, compact ? 115 : 155)
+        }));
+    }
+
+    // Métadonnées pédagogiques (cours, quiz, certificat)
+    const meta = creerElement("div", { className: "catalog-meta-pills" });
+    const nbCours = Number(formation.courses_count || 0);
+    const nbQuiz = Number(formation.quizzes_count || 0);
+    if (nbCours > 0) {
+        meta.appendChild(creerElement("span", {
+            className: "catalog-meta-pill",
+            text: "📚 " + nbCours + (nbCours > 1 ? " cours" : " cours")
+        }));
+    }
+    if (nbQuiz > 0) {
+        meta.appendChild(creerElement("span", {
+            className: "catalog-meta-pill",
+            text: "✅ " + nbQuiz + " quiz"
+        }));
+    }
+    if (formation.offers_certificate) {
+        meta.appendChild(creerElement("span", {
+            className: "catalog-meta-pill",
+            text: "🎓 Certificat QR Code"
+        }));
+    }
+    if (meta.childNodes.length > 0) {
+        corps.appendChild(meta);
+    }
+
+    // Aperçu programme (mode complet sur formations.html)
+    if (!compact) {
+        const chapitres = Array.isArray(formation.curriculum_preview) ? formation.curriculum_preview : [];
+        const objectifs = Array.isArray(formation.objectives) ? formation.objectives : [];
+        const itemsApercu = chapitres.length > 0
+            ? chapitres.slice(0, 6).map(function (c) {
+                return c.title + (c.duration ? " (" + c.duration + ")" : "");
+            })
+            : objectifs.slice(0, 5);
+
+        if (itemsApercu.length > 0) {
+            const details = creerElement("details", { className: "catalog-curriculum" });
+            details.appendChild(creerElement("summary", {
+                text: chapitres.length > 0 ? "Aperçu du programme (" + chapitres.length + ")" : "Objectifs clés"
+            }));
+            const ul = creerElement("ul");
+            itemsApercu.forEach(function (ligne) {
+                ul.appendChild(creerElement("li", { text: ligne }));
+            });
+            details.appendChild(ul);
+            corps.appendChild(details);
+        }
+    }
+
+    // Bloc prix & tranches
+    const blocPrix = creerElement("div", { className: "catalog-price-block" });
+    const lignePrix = creerElement("div", {
+        className: "catalog-price" + (isFree ? " is-free" : "")
+    });
+    lignePrix.appendChild(creerElement("span", {
+        text: isFree ? "Gratuit" : formaterFcfa(formation.price)
+    }));
+    if (!isFree && discount > 0 && Number(formation.original_price) > Number(formation.price)) {
+        lignePrix.appendChild(creerElement("span", {
+            className: "catalog-price-old",
+            text: formaterFcfa(formation.original_price)
+        }));
+    }
+    if (formation.duration) {
+        lignePrix.appendChild(creerElement("span", {
+            className: "catalog-duration",
+            text: "· " + formation.duration
+        }));
+    }
+    blocPrix.appendChild(lignePrix);
+
+    if (!isFree && Number(formation.min_payment_amount) > 0) {
+        blocPrix.appendChild(creerElement("div", {
+            className: "installment-box",
+            text: "💳 Paiement en tranches dès " + formaterFcfa(formation.min_payment_amount)
+        }));
+    }
+    corps.appendChild(blocPrix);
+
+    // Actions officielles EDC
+    const actions = creerElement("div", { className: "catalog-actions" });
+    actions.appendChild(creerElement("a", {
+        className: isFree ? "btn btn-jaune" : "btn",
+        text: isFree ? "✨ Commencer dans l’app" : "📱 S’inscrire dans l’app",
+        attrs: {
+            href: CONFIG.edcDownloadUrl,
+            target: "_blank",
+            rel: "noopener noreferrer"
+        }
+    }));
+
+    if (!compact) {
+        const msgWa = "Bonjour EDC, je viens du portfolio de Francis Eboah et je souhaite des informations sur la formation « " + titre + " ».";
+        actions.appendChild(creerElement("a", {
+            className: "btn btn-secondary",
+            text: "💬 WhatsApp",
+            attrs: {
+                href: lienWhatsapp(msgWa),
+                target: "_blank",
+                rel: "noopener noreferrer"
+            }
+        }));
+    }
+    corps.appendChild(actions);
+
+    corps.appendChild(creerElement("a", {
+        className: "catalog-detail-link",
+        text: "Voir la fiche complète sur EDC →",
+        attrs: {
+            href: lienFiche,
+            target: "_blank",
+            rel: "noopener noreferrer"
+        }
+    }));
+
+    carte.appendChild(corps);
+    return carte;
+}
+
+function construireCarteService(service, compact) {
+    const titre = String(service.title || "Service EDC");
+    const slug = String(service.slug || "");
+    const lienFiche = slug
+        ? CONFIG.edcServicesUrl + "/" + encodeURIComponent(slug)
+        : CONFIG.edcServicesUrl;
+    const catNom = service.category && service.category.name ? String(service.category.name) : "Service EDC";
+    const discount = Number(service.discount_percent || 0);
+    const aPrix = service.price !== null && service.price !== undefined && Number(service.price) > 0;
+
+    const carte = creerElement("article", { className: "catalog-card" });
+    carte.appendChild(construireMediaCarte(service.image_url, "EDC · " + catNom, titre, lienFiche));
+
+    const corps = creerElement("div", { className: "catalog-body" });
+
+    const badges = creerElement("div", { className: "catalog-badges" });
+    badges.appendChild(creerElement("span", { className: "tag", text: catNom }));
+    if (aPrix && discount > 0) {
+        badges.appendChild(creerElement("span", { className: "tag tag-jaune", text: "PROMO -" + discount + "%" }));
+    }
+    corps.appendChild(badges);
+
+    corps.appendChild(creerElement("h3", {
+        children: [
+            creerElement("a", {
+                text: titre,
+                attrs: { href: lienFiche, target: "_blank", rel: "noopener noreferrer" }
+            })
+        ]
+    }));
+
+    if (service.description) {
+        corps.appendChild(creerElement("p", {
+            className: "catalog-desc",
+            text: tronquerTexte(service.description, compact ? 115 : 155)
+        }));
+    }
+
+    const blocPrix = creerElement("div", { className: "catalog-price-block" });
+    const lignePrix = creerElement("div", { className: "catalog-price" });
+    lignePrix.appendChild(creerElement("span", {
+        text: aPrix ? formaterFcfa(service.price) : "Sur devis"
+    }));
+    if (aPrix && discount > 0 && Number(service.original_price) > Number(service.price)) {
+        lignePrix.appendChild(creerElement("span", {
+            className: "catalog-price-old",
+            text: formaterFcfa(service.original_price)
+        }));
+    }
+    blocPrix.appendChild(lignePrix);
+    corps.appendChild(blocPrix);
+
+    const actions = creerElement("div", { className: "catalog-actions" });
+    actions.appendChild(creerElement("a", {
+        className: "btn",
+        text: "📱 Commander dans l’app",
+        attrs: {
+            href: CONFIG.edcDownloadUrl,
+            target: "_blank",
+            rel: "noopener noreferrer"
+        }
+    }));
+
+    if (!compact) {
+        const msgWa = "Bonjour EDC, je viens du portfolio de Francis Eboah et je souhaite un devis pour le service « " + titre + " ».";
+        actions.appendChild(creerElement("a", {
+            className: "btn btn-secondary",
+            text: "💬 Devis WhatsApp",
+            attrs: {
+                href: lienWhatsapp(msgWa),
+                target: "_blank",
+                rel: "noopener noreferrer"
+            }
+        }));
+    }
+    corps.appendChild(actions);
+
+    corps.appendChild(creerElement("a", {
+        className: "catalog-detail-link",
+        text: "Voir le détail sur EDC →",
+        attrs: {
+            href: lienFiche,
+            target: "_blank",
+            rel: "noopener noreferrer"
+        }
+    }));
+
+    carte.appendChild(corps);
+    return carte;
+}
+
+function afficherSquelettes(conteneur, nombre) {
+    conteneur.textContent = "";
+    for (let i = 0; i < nombre; i++) {
+        const sk = creerElement("div", {
+            className: "catalog-skeleton",
+            attrs: { "aria-hidden": "true" },
+            children: [
+                creerElement("div", { className: "skeleton-box skeleton-media" }),
+                creerElement("div", { className: "skeleton-box skeleton-line short" }),
+                creerElement("div", { className: "skeleton-box skeleton-line title" }),
+                creerElement("div", { className: "skeleton-box skeleton-line medium" })
+            ]
+        });
+        conteneur.appendChild(sk);
+    }
+}
+
+function definirStatutCatalogue(el, enDirect, message) {
+    if (!el) return;
+    el.classList.toggle("is-live", Boolean(enDirect));
+    el.textContent = "";
+    el.appendChild(creerElement("span", { className: "catalog-status-dot", attrs: { "aria-hidden": "true" } }));
+    el.appendChild(creerElement("span", { text: message }));
+}
+
+
+/* ---------- 7. PAGE FORMATIONS — CATALOGUE DYNAMIQUE API EDC ---------- */
+async function initialiserCatalogueFormations() {
+    const grille = document.getElementById("edc-formations-grid");
+    if (!grille) return;
+
+    const filtres = document.getElementById("edc-formations-filters");
+    const statut = document.getElementById("edc-formations-status");
+    const secours = document.getElementById("edc-formations-fallback");
+
+    afficherSquelettes(grille, 3);
+    if (secours) secours.hidden = true;
+
+    try {
+        const liste = await chargerApiEdc("/formations");
+        if (!Array.isArray(liste) || liste.length === 0) {
+            throw new Error("Catalogue formations vide");
+        }
+
+        const formations = liste;
+        let filtreActif = "all";
+
+        // Construction des filtres par module + Gratuites
+        const modulesMap = new Map();
+        let contientGratuites = false;
+        formations.forEach(function (f) {
+            if (Boolean(f.is_free) || Number(f.price) <= 0) {
+                contientGratuites = true;
+            }
+            if (f.module && f.module.id && f.module.name) {
+                modulesMap.set(String(f.module.id), String(f.module.name));
+            }
+        });
+
+        function rendreListe() {
+            const filtrees = formations.filter(function (f) {
+                if (filtreActif === "all") return true;
+                if (filtreActif === "free") return Boolean(f.is_free) || Number(f.price) <= 0;
+                return f.module && String(f.module.id) === filtreActif;
+            });
+
+            grille.textContent = "";
+            if (filtrees.length === 0) {
+                grille.appendChild(creerElement("div", {
+                    className: "catalog-empty",
+                    text: "Aucune formation disponible dans ce filtre pour le moment."
+                }));
+                return;
+            }
+            filtrees.forEach(function (f) {
+                grille.appendChild(construireCarteFormation(f, false));
+            });
+        }
+
+        if (filtres) {
+            filtres.textContent = "";
+            filtres.hidden = false;
+
+            function ajouterPuce(cle, libelle, classeExtra) {
+                const btn = creerElement("button", {
+                    className: "filter-chip" + (classeExtra ? " " + classeExtra : "") + (cle === "all" ? " active" : ""),
+                    text: libelle,
+                    attrs: { type: "button", "data-filter": cle }
+                });
+                btn.addEventListener("click", function () {
+                    filtreActif = cle;
+                    filtres.querySelectorAll(".filter-chip").forEach(function (b) {
+                        b.classList.toggle("active", b === btn);
+                    });
+                    rendreListe();
+                });
+                filtres.appendChild(btn);
+            }
+
+            ajouterPuce("all", "Tous les modules (" + formations.length + ")");
+            if (contientGratuites) {
+                ajouterPuce("free", "✨ Gratuites", "chip-free");
+            }
+            modulesMap.forEach(function (nom, id) {
+                ajouterPuce(id, nom);
+            });
+        }
+
+        definirStatutCatalogue(
+            statut,
+            true,
+            "Catalogue synchronisé en direct avec EDC · " + formations.length +
+                (formations.length > 1 ? " formations actives" : " formation active")
+        );
+        rendreListe();
+    } catch (_erreur) {
+        // Secours gracieux : on masque le squelette et on affiche les parcours phares statiques
+        grille.textContent = "";
+        grille.hidden = true;
+        if (filtres) filtres.hidden = true;
+        if (secours) secours.hidden = false;
+        definirStatutCatalogue(
+            statut,
+            false,
+            "Aperçu des parcours phares EDC · Voir les tarifs & sessions en direct sur la plateforme EDC"
+        );
+    }
+}
+
+
+/* ---------- 8. PAGE SERVICES — CATALOGUE DYNAMIQUE API EDC ---------- */
+async function initialiserCatalogueServices() {
+    const grille = document.getElementById("edc-services-grid");
+    if (!grille) return;
+
+    const filtres = document.getElementById("edc-services-filters");
+    const statut = document.getElementById("edc-services-status");
+    const secours = document.getElementById("edc-services-fallback");
+
+    afficherSquelettes(grille, 3);
+    if (secours) secours.hidden = true;
+
+    try {
+        const liste = await chargerApiEdc("/services");
+        if (!Array.isArray(liste) || liste.length === 0) {
+            throw new Error("Catalogue services vide");
+        }
+
+        const services = liste;
+        let categorieActive = "all";
+
+        const categoriesMap = new Map();
+        services.forEach(function (s) {
+            if (s.category && s.category.id && s.category.name) {
+                categoriesMap.set(String(s.category.id), String(s.category.name));
+            }
+        });
+
+        function rendreListe() {
+            const filtresListe = services.filter(function (s) {
+                if (categorieActive === "all") return true;
+                return s.category && String(s.category.id) === categorieActive;
+            });
+
+            grille.textContent = "";
+            if (filtresListe.length === 0) {
+                grille.appendChild(creerElement("div", {
+                    className: "catalog-empty",
+                    text: "Aucun service disponible dans cette catégorie pour le moment."
+                }));
+                return;
+            }
+            filtresListe.forEach(function (s) {
+                grille.appendChild(construireCarteService(s, false));
+            });
+        }
+
+        if (filtres) {
+            filtres.textContent = "";
+            filtres.hidden = false;
+
+            function ajouterPuce(cle, libelle) {
+                const btn = creerElement("button", {
+                    className: "filter-chip" + (cle === "all" ? " active" : ""),
+                    text: libelle,
+                    attrs: { type: "button", "data-filter": cle }
+                });
+                btn.addEventListener("click", function () {
+                    categorieActive = cle;
+                    filtres.querySelectorAll(".filter-chip").forEach(function (b) {
+                        b.classList.toggle("active", b === btn);
+                    });
+                    rendreListe();
+                });
+                filtres.appendChild(btn);
+            }
+
+            ajouterPuce("all", "Toutes les catégories (" + services.length + ")");
+            categoriesMap.forEach(function (nom, id) {
+                ajouterPuce(id, nom);
+            });
+        }
+
+        definirStatutCatalogue(
+            statut,
+            true,
+            "Catalogue synchronisé en direct avec EDC · " + services.length +
+                (services.length > 1 ? " services disponibles" : " service disponible")
+        );
+        rendreListe();
+    } catch (_erreur) {
+        grille.textContent = "";
+        grille.hidden = true;
+        if (filtres) filtres.hidden = true;
+        if (secours) secours.hidden = false;
+        definirStatutCatalogue(
+            statut,
+            false,
+            "Aperçu des pôles de services EDC · Catalogue complet en direct sur la plateforme EDC"
+        );
+    }
+}
+
+
+/* ---------- 9. PAGE D'ACCUEIL — APERÇU DYNAMIQUE FORMATIONS & SERVICES ---------- */
+async function initialiserApercuAccueil() {
+    const apercuFormations = document.getElementById("home-formations-preview");
+    const apercuServices = document.getElementById("home-services-preview");
+    if (!apercuFormations && !apercuServices) return;
+
+    const statutFormations = document.getElementById("home-formations-status");
+    const statutServices = document.getElementById("home-services-status");
+
+    const taches = [];
+
+    if (apercuFormations) {
+        taches.push(
+            chargerApiEdc("/formations")
+                .then(function (liste) {
+                    if (!Array.isArray(liste) || liste.length === 0) return;
+                    apercuFormations.textContent = "";
+                    liste.slice(0, 3).forEach(function (f) {
+                        apercuFormations.appendChild(construireCarteFormation(f, true));
+                    });
+                    definirStatutCatalogue(statutFormations, true, "En direct depuis EDC");
+                })
+                .catch(function () {
+                    // On conserve l'aperçu statique déjà rendu dans index.html
+                })
+        );
+    }
+
+    if (apercuServices) {
+        taches.push(
+            chargerApiEdc("/services")
+                .then(function (liste) {
+                    if (!Array.isArray(liste) || liste.length === 0) return;
+                    apercuServices.textContent = "";
+                    liste.slice(0, 3).forEach(function (s) {
+                        apercuServices.appendChild(construireCarteService(s, true));
+                    });
+                    definirStatutCatalogue(statutServices, true, "En direct depuis EDC");
+                })
+                .catch(function () {
+                    // On conserve l'aperçu statique déjà rendu dans index.html
+                })
+        );
+    }
+
+    await Promise.all(taches);
+}
+
+
+/* ---------- 10. FORMULAIRE DE SERVICE -> WHATSAPP (contact.html) ---------- */
 function initialiserFormulaireService() {
     const formulaire = document.getElementById("form-service");
-    if (!formulaire) return; // autres pages : pas de formulaire
+    if (!formulaire) return;
 
-    // Présélection du service si l'adresse contient ?service=...
-    // (boutons "Demander ce service" de services.html)
     const liste = formulaire.elements["service"];
     const demande = new URLSearchParams(window.location.search).get("service");
     if (demande && Array.from(liste.options).some(function (option) {
@@ -185,158 +886,32 @@ function initialiserFormulaireService() {
     }
 
     formulaire.addEventListener("submit", function (evenement) {
-        evenement.preventDefault(); // empêche le rechargement de la page
-
-        // Affiche les messages de validation du navigateur (champs obligatoires)
+        evenement.preventDefault();
         if (!formulaire.reportValidity()) return;
 
         const donnees = new FormData(formulaire);
-        const nom = donnees.get("nom").trim();
-        // Texte affiché de l'option choisie (et non sa clé courte)
+        const nom = String(donnees.get("nom") || "").trim();
         const service = liste.options[liste.selectedIndex].text.trim();
-        const mode = donnees.get("mode");
-        const message = donnees.get("message").trim();
+        const mode = String(donnees.get("mode") || "");
+        const message = String(donnees.get("message") || "").trim();
 
-        // Message structuré (chaque élément de la liste = une ligne)
         const lignes = [
-            "Bonjour Francis,",
+            "Bonjour Francis (EDC),",
             "",
-            "Je souhaite faire une demande de service.",
+            "Je viens de votre portfolio et je souhaite échanger au sujet d'un besoin :",
             "",
             "• Nom : " + nom,
-            "• Service : " + service,
-            "• Mode : " + mode,
+            "• Besoin : " + service,
+            "• Mode souhaité : " + mode,
             "• Détails : " + message
         ];
 
-        // encodeURIComponent : transforme les accents, espaces et retours à la
-        // ligne en caractères sûrs pour une adresse web
-        const adresse = "https://wa.me/" + CONFIG.whatsappNumber +
-            "?text=" + encodeURIComponent(lignes.join("\n"));
-
-        window.open(adresse, "_blank", "noopener");
+        window.open(lienWhatsapp(lignes.join("\n")), "_blank", "noopener");
     });
 }
 
 
-/* ---------- 8. FORMULAIRE DE FORMATION -> WHATSAPP ----------
-   Présent uniquement dans formations.html. Même principe que le formulaire
-   de service (section 7) : aucun serveur, le visiteur envoie lui-même le
-   message depuis son propre WhatsApp.
-
-   LIEN DE PAIEMENT WAVE
-   Le lien Wave accepte un montant dans son adresse (...?amount=2020).
-   CONFIG.lienWave(montant) reconstruit ce lien pour n'importe quel montant,
-   sans dupliquer l'adresse à chaque endroit du code. Si l'identifiant
-   marchand Wave change un jour, il suffit de le modifier UNE SEULE FOIS
-   dans CONFIG.waveMarchand (section 1). */
-function lienWave(montant) {
-    return "https://pay.wave.com/m/" + CONFIG.waveMarchand + "/c/ci/?amount=" + montant;
-}
-
-// --- Formulaire unique : une ou plusieurs formations (cases à cocher) ---
-// Prix total = inscription (une seule fois) + formation × nombre de cases
-// cochées. Un seul lien Wave est envoyé, pour le montant total à régler.
-function initialiserFormulaireFormations() {
-    const formulaire = document.getElementById("form-formations");
-    if (!formulaire) return; // autres pages : pas de formulaire
-
-    const montantInscription = Number(formulaire.dataset.montantInscription); // 5050
-    const montantFormation = Number(formulaire.dataset.montantFormation);     // 10100
-    const erreurFormations = document.getElementById("form-erreur-formations");
-
-    // Met en évidence (bordure bleue) la carte d'une formation quand sa
-    // case est cochée. Fait en JS plutôt qu'en CSS pur (:has) pour rester
-    // compatible avec les anciens navigateurs/téléphones.
-    formulaire.querySelectorAll('input[name="formation"]').forEach(function (case_) {
-        case_.addEventListener("change", function () {
-            const carte = case_.closest(".formation-item");
-            if (carte) carte.classList.toggle("est-cochee", case_.checked);
-        });
-    });
-
-    // Programme replié par défaut (moins de défilement) : le bouton
-    // "Voir le programme" ouvre/ferme les détails d'une formation, sans
-    // cocher la case (indépendant du formulaire).
-    formulaire.querySelectorAll(".formation-item-toggle").forEach(function (bouton) {
-        bouton.addEventListener("click", function () {
-            const carte = bouton.closest(".formation-item");
-            if (!carte) return;
-
-            const estOuverte = carte.classList.toggle("ouverte");
-            bouton.setAttribute("aria-expanded", estOuverte ? "true" : "false");
-
-            const texte = bouton.querySelector(".toggle-texte");
-            if (texte) texte.textContent = estOuverte ? "Masquer le programme" : "Voir le programme";
-        });
-    });
-
-    formulaire.addEventListener("submit", function (evenement) {
-        evenement.preventDefault();
-
-        // Les cases à cocher ne sont pas vérifiables par "required" du
-        // navigateur (chacune est indépendante) : on vérifie nous-mêmes
-        // qu'au moins une est cochée avant de valider le reste du formulaire.
-        const formationsCochees = formulaire.querySelectorAll('input[name="formation"]:checked');
-        if (formationsCochees.length === 0) {
-            erreurFormations.hidden = false;
-            return;
-        }
-        erreurFormations.hidden = true;
-
-        if (!formulaire.reportValidity()) return;
-
-        const donnees = new FormData(formulaire);
-        const mode = donnees.get("mode");
-        const nom = donnees.get("nom").trim();
-        const whatsapp = donnees.get("whatsapp").trim();
-        const formations = Array.from(formationsCochees).map(function (c) { return c.value; }).join(", ");
-
-        const montantTotal = montantInscription + (formationsCochees.length * montantFormation);
-
-        // Message rédigé en phrases (4 paragraphes), plutôt qu'en liste à puces.
-        const paragraphes = [
-            "Bonjour Francis,",
-            "Je souhaite m'inscrire à la/aux formation(s) suivante(s) : " +
-                formations + " (" + mode + "). Je m'appelle " + nom +
-                " et vous pouvez me joindre sur WhatsApp au " + whatsapp + ".",
-            "Le montant total à régler est de " + montantTotal + " FCFA " +
-                "(inscription + formation(s) choisie(s), frais de transaction " +
-                "inclus), que je peux payer via ce lien : " + lienWave(montantTotal) +
-                ". Je vous envoie la capture d'écran du paiement juste après.",
-            "Je rejoins aussi la communauté EDC sur WhatsApp : " + CONFIG.lienCommunaute + "."
-        ];
-
-        const adresse = "https://wa.me/" + CONFIG.whatsappNumber +
-            "?text=" + encodeURIComponent(paragraphes.join("\n\n"));
-
-        window.open(adresse, "_blank", "noopener");
-    });
-}
-
-
-/* ---------- 8bis. BARRE DE NAVIGATION DU BAS (style application) ----------
-   Contrairement au header/footer, aucune page ne contient de conteneur pour
-   elle : on la charge et on l'ajoute nous-mêmes en fin de <body>. Cachée sur
-   ordinateur, visible seulement sur téléphone (voir style.css, section 10). */
-async function chargerBarreDuBas() {
-    try {
-        const reponse = await fetch(CONFIG.componentsPath + "bottom-nav.html");
-        if (!reponse.ok) throw new Error("HTTP " + reponse.status);
-        const conteneur = document.createElement("div");
-        conteneur.innerHTML = await reponse.text();
-        document.body.appendChild(conteneur.firstElementChild);
-    } catch (erreur) {
-        console.error("Impossible de charger bottom-nav.html :", erreur);
-    }
-}
-
-
-/* ---------- 8ter. APPLICATION INSTALLABLE (PWA) ----------
-   Ajoute les balises nécessaires pour que le site puisse être installé
-   comme une application (icône sur l'écran d'accueil, plein écran, sans
-   barre d'adresse). Rien ne change pour un visiteur qui reste dans son
-   navigateur : ces balises ne font qu'activer la fonctionnalité. */
+/* ---------- 11. PWA, FAVICON & BOUTON WHATSAPP FLOTTANT ---------- */
 function ajouterBalisesPwa() {
     const balises = [
         { tag: "link", rel: "manifest", href: CONFIG_PWA.manifestPath },
@@ -357,22 +932,15 @@ function ajouterBalisesPwa() {
     });
 }
 
-// Le service worker est ce qui autorise techniquement l'installation
-// (condition exigée par Android/Chrome) et permet l'ouverture hors-ligne.
 function enregistrerServiceWorker() {
-    if (!("serviceWorker" in navigator)) return; // navigateur trop ancien : on ignore
+    if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register(CONFIG_PWA.serviceWorkerPath).catch(function (erreur) {
         console.error("Service worker non enregistré :", erreur);
     });
 }
 
-
-/* ---------- 9. FAVICON ----------
-   Ajoute l'icône de l'onglet à TOUTES les pages sans toucher à leur HTML.
-   Si une page déclare déjà son icône dans <head>, on ne fait rien. */
 function ajouterFavicon() {
     if (document.querySelector('link[rel~="icon"]')) return;
-
     const lien = document.createElement("link");
     lien.rel = "icon";
     lien.type = "image/svg+xml";
@@ -380,67 +948,49 @@ function ajouterFavicon() {
     document.head.appendChild(lien);
 }
 
-
-/* ---------- 9bis. BOUTON WHATSAPP FLOTTANT ----------
-   Ajouté en bas à droite de CHAQUE page (sauf si la page a déjà un bouton
-   WhatsApp dans sa zone visible immédiate, ce n'est pas vérifié ici : on
-   l'affiche partout, c'est l'usage standard). Sur mobile, il remonte
-   au-dessus de la barre de navigation du bas (voir style.css).
-
-   Le message pré-rempli indique la page visitée (ex. "*Formations*"),
-   avec des astérisques : c'est la syntaxe WhatsApp pour le gras, pas du
-   Markdown. Pour ajouter une page, ajouter son entrée dans NOMS_PAGES. */
-const NOMS_PAGES = {
-    index: "Accueil",
-    about: "À propos",
-    skills: "Compétences",
-    services: "Services",
-    formations: "Formations",
-    contact: "Contact"
-};
-
 function ajouterBoutonWhatsappFlottant() {
-    const pageCourante = (window.location.pathname.split("/").pop() || "index")
-        .replace(".html", "") || "index";
+    const pageCourante = obtenirPageCourante();
     const nomPage = NOMS_PAGES[pageCourante];
-
     const texte = nomPage
-        ? "Bonjour Francis 👋, je viens de visiter la page *" + nomPage +
-          "* de votre site EDC et j'aimerais échanger."
-        : "Bonjour Francis 👋, je viens de visiter votre site EDC et j'aimerais échanger.";
+        ? "Bonjour Francis (EDC) 👋, je viens de visiter la page *" + nomPage +
+          "* de votre portfolio et j'aimerais être guidé(e)."
+        : "Bonjour Francis (EDC) 👋, je viens de votre portfolio et j'aimerais échanger.";
 
-    const lien = document.createElement("a");
-    lien.href = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(texte);
-    lien.className = "whatsapp-flottant";
-    lien.target = "_blank";
-    lien.rel = "noopener noreferrer";
-    lien.setAttribute("aria-label", "Contacter sur WhatsApp");
+    const lien = creerElement("a", {
+        className: "whatsapp-flottant",
+        attrs: {
+            href: lienWhatsapp(texte),
+            target: "_blank",
+            rel: "noopener noreferrer",
+            "aria-label": "Discuter avec Francis Eboah (EDC) sur WhatsApp",
+            "data-edc-wa-link": "",
+            "data-edc-wa-msg": texte
+        }
+    });
     lien.innerHTML =
         '<svg viewBox="0 0 32 32" aria-hidden="true">' +
         '<path d="M16.02 3C9.4 3 4 8.4 4 15.02c0 2.42.7 4.68 1.9 6.58L4 29l7.6-1.85a12 12 0 0 0 4.42.85h.01c6.62 0 12.02-5.4 12.02-12.02C28.04 8.4 22.65 3 16.02 3Zm0 21.9c-1.47 0-2.9-.38-4.15-1.1l-.3-.17-3.12.76.78-3.14-.2-.32a9.86 9.86 0 0 1-1.5-5.21c0-5.46 4.44-9.9 9.9-9.9 5.45 0 9.9 4.44 9.9 9.9s-4.45 9.9-9.9 9.9Zm5.44-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.2-.24-.57-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>' +
-        "</svg>";
+        "</svg><span>WhatsApp EDC</span>";
     document.body.appendChild(lien);
 }
 
 
-/* ---------- 9. DÉMARRAGE ----------
-   Ordre important : on charge d'abord header et footer, PUIS on active
-   ce qui dépend d'eux (lien actif, menu mobile, année). */
+/* ---------- 12. DÉMARRAGE ---------- */
 async function demarrer() {
-    ajouterFavicon();   // immédiat : ne dépend pas du chargement des composants
-    ajouterBalisesPwa(); // idem
-    ajouterBoutonWhatsappFlottant(); // idem
+    ajouterFavicon();
+    ajouterBalisesPwa();
+    ajouterBoutonWhatsappFlottant();
 
     await Promise.all([
         chargerComposant(
             "site-header",
             "header.html",
-            '<nav class="navbar"><a href="index.html" class="logo">Francis Eboah</a></nav>'
+            '<nav class="navbar"><a href="index.html" class="logo"><span class="logo-text"><span class="logo-name">Francis Eboah</span><span class="logo-sub">Fondateur d’EDC</span></span></a></nav>'
         ),
         chargerComposant(
             "site-footer",
             "footer.html",
-            '<div class="footer-bottom"><p>© Francis Eboah — Tous droits réservés.</p></div>'
+            '<div class="footer-bottom"><span>© Francis Eboah · Excellence Digital Center (EDC).</span><strong>Former • Créer • Réussir</strong></div>'
         ),
         chargerBarreDuBas()
     ]);
@@ -450,8 +1000,13 @@ async function demarrer() {
     initialiserEnteteFixe();
     mettreAJourAnnee();
     initialiserFormulaireService();
-    initialiserFormulaireFormations();
     enregistrerServiceWorker();
+
+    // Appels API EDC en parallèle (non bloquants pour le rendu initial)
+    synchroniserConfigEdc();
+    initialiserCatalogueFormations();
+    initialiserCatalogueServices();
+    initialiserApercuAccueil();
 }
 
 demarrer();

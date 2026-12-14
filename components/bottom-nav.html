@@ -1,9 +1,6 @@
 <!--
-  components/bottom-nav.html — BARRE DE NAVIGATION DU BAS (téléphone uniquement)
-  Chargée automatiquement par js/main.js, insérée en fin de <body>.
-  Visible seulement sous 700px de large (voir style.css, section 10).
-  Pour ajouter / renommer une entrée : modifier UNIQUEMENT ce fichier
-  (et la liste ICONES_BARRE_BASSE dans main.js si tu ajoutes une icône).
+  components/bottom-nav.html — BARRE DE NAVIGATION MOBILE
+  Chargée automatiquement par js/main.js, visible sous 720px.
 -->
 <nav class="bottom-nav" aria-label="Navigation rapide">
 
@@ -22,9 +19,14 @@
         <span>Services</span>
     </a>
 
-    <a href="about.html" class="bottom-nav-edc">
+    <a
+        href="https://excellencedc.alwaysdata.net/telecharger"
+        class="bottom-nav-edc"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
         <img src="assets/icon-192.png" alt="">
-        <span>EDC</span>
+        <span>App EDC</span>
     </a>
 
 </nav>

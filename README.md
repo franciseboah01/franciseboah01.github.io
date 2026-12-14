@@ -1,101 +1,72 @@
-# Portfolio — Francis Eboah
+# Portfolio — Francis Eboah · Fondateur d’Excellence Digital Center (EDC)
 
-Site statique publié avec GitHub Pages : https://franciseboah01.github.io
+Site statique PWA publié sur GitHub Pages : **https://franciseboah01.github.io**  
+Connecté en direct à la plateforme officielle **Excellence Digital Center (EDC)** : **https://excellencedc.alwaysdata.net**
 
-## Structure
+---
+
+## Positionnement & Architecture
+
+Ce portfolio présente le parcours, l’expertise et les réalisations de **M. EBOAH Amon Francis** (Professeur de Mathématiques / TICE au Lycée Moderne de Sirasso et Fondateur d’EDC) tout en servant de passerelle officielle vers la plateforme **EDC** (`EDC-App.apk`, formations certifiantes QR Code, services numériques et communauté WhatsApp).
 
 ```
 franciseboah01.github.io/
-├── index.html · about.html · skills.html · services.html · contact.html
-├── formations.html        → inscription (une ou plusieurs formations) avec paiement Wave
-├── 404.html               → page affichée par GitHub Pages pour une adresse inconnue
-├── manifest.json          → identité de l'app installable (nom, icônes, couleurs)
-├── sw.js                  → service worker (installation + hors-ligne)
-├── robots.txt             → autorise l'indexation, pointe vers sitemap.xml
-├── sitemap.xml            → liste des pages pour les moteurs de recherche
-                              (mettre à jour "lastmod" si une page change beaucoup)
-├── css/style.css          → tout le design (variables de couleur en haut)
-├── js/main.js             → header/footer, menu mobile, formulaire WhatsApp, PWA
+├── index.html          → Accueil (Francis Eboah, vitrine EDC, aperçu live formations & services, témoignages)
+├── about.html          → Parcours, +150 personnes formées, photos remises de certificats, piliers EDC
+├── projects.html       → Étude de cas complète de l’écosystème EDC en production & autres réalisations
+├── skills.html         → Compétences (Maths/TICE, Bureautique/Excel, Laravel, Flutter, Electron, Data, IA)
+├── formations.html     → Catalogue dynamique connecté à /api/v1/formations + guide installation EDC-App.apk
+├── services.html       → Catalogue dynamique connecté à /api/v1/services + preuve vivante EDC
+├── contact.html        → WhatsApp, App EDC, Communauté, e-mail et formulaire devis WhatsApp
+├── 404.html            → Page d’erreur GitHub Pages
+├── css/style.css       → Charte officielle EDC (#0052cc, #003380, #ffd60a, #f4f7fb, #16a34a)
+├── js/main.js          → Composants, chargement dynamique API EDC (avec secours hors-ligne), formulaire, PWA
 ├── components/
-│   ├── header.html        → menu du haut (modifié ici = modifié partout)
-│   ├── footer.html        → pied de page (idem)
-│   └── bottom-nav.html    → barre du bas, visible sur téléphone uniquement
-└── assets/
-    ├── francis-eboah.png      → photo de profil
-    ├── favicon.svg            → icône de l'onglet (ajoutée par main.js)
-    ├── icon-192.png           → icône app (192×192)
-    ├── icon-512.png           → icône app (512×512)
-    ├── icon-maskable-512.png  → icône app, fond plein pour découpe Android
-    ├── apple-touch-icon.png   → icône app pour iPhone (180×180)
-    └── og-image.png           → aperçu affiché quand le lien est partagé
-                                  (WhatsApp, Facebook...), 1200×630
+│   ├── header.html     → En-tête unique + bouton App EDC
+│   ├── footer.html     → Pied de page aligné EDC (liens portfolio + liens plateforme officielle EDC)
+│   └── bottom-nav.html → Barre mobile (Accueil · Formations · Services · App EDC)
+├── manifest.json       → Identité PWA (theme_color #003380)
+├── sw.js               → Service worker hors-ligne (v13, n’intercepte pas les appels API cross-origin)
+├── robots.txt          → Indexation moteurs de recherche
+├── sitemap.xml         → Plan du site
+└── assets/             → Photo de profil, bannières formations, favicon EDC/FE, icônes PWA et og-image
 ```
 
-## Application installable (PWA)
+---
 
-Le site peut être installé comme une application (icône sur l'écran d'accueil,
-plein écran, sans barre d'adresse) :
+## Synchronisation dynamique avec l’API EDC
 
-- **Android (Chrome)** : bandeau d'installation automatique après quelques visites.
-- **iPhone (Safari)** : installation manuelle via « Partager → Sur l'écran d'accueil »
-  (Apple ne propose pas de bandeau automatique).
+Le fichier `js/main.js` interroge en lecture seule les endpoints publics de la plateforme EDC :
 
-Tout est injecté en JavaScript par `js/main.js` (fonctions `ajouterBalisesPwa` et
-`enregistrerServiceWorker`) : aucune balise à ajouter dans les pages HTML.
+- `GET https://excellencedc.alwaysdata.net/api/v1/formations` → alimente `formations.html` (filtres par module + « Gratuites », tarifs, promos, paiement en tranches, aperçu de programme) et l’aperçu sur `index.html`.
+- `GET https://excellencedc.alwaysdata.net/api/v1/services` → alimente `services.html` (filtres par catégorie, tarifs/devis, promos) et l’aperçu sur `index.html`.
+- `GET https://excellencedc.alwaysdata.net/api/v1/config` → synchronise le numéro WhatsApp, le lien du groupe communautaire et la dernière version d’`EDC-App.apk`.
 
-- **Changer le nom / les couleurs de l'app** : `manifest.json`.
-- **Changer l'icône** : régénérer les fichiers dans `assets/` (mêmes noms de
-  fichiers, mêmes tailles : 192×192, 512×512, 512×512 maskable, 180×180 Apple).
-- **Mettre à jour le site après un changement** : changer `CACHE_VERSION` en haut de
-  `sw.js` (sinon les visiteurs ayant déjà installé l'app peuvent voir une ancienne
-  version pendant un moment, le temps que le nouveau service worker prenne le relais).
-- **Barre du bas** (Accueil / Formations / Services / EDC) : `components/bottom-nav.html`.
-- **Bouton WhatsApp flottant** (visible sur toutes les pages) : ajouté par
-  `js/main.js` (fonction `ajouterBoutonWhatsappFlottant`) — même numéro que
-  `CONFIG.whatsappNumber`, message pré-rempli modifiable dans cette fonction.
+### Prérequis CORS côté backend EDC (Alwaysdata)
+Pour que les navigateurs autorisent ces appels depuis `https://franciseboah01.github.io`, le backend Laravel doit autoriser cette origine dans `CORS_ALLOWED_ORIGINS` (`backend/.env` sur Alwaysdata puis `php artisan config:clear`) :
 
-## Aperçu de partage (WhatsApp, Facebook...)
+```env
+CORS_ALLOWED_ORIGINS=https://franciseboah01.github.io
+```
 
-Chaque page a ses propres balises Open Graph (titre, description, image)
-dans son `<head>`, basées sur son `<title>` et sa balise `description` —
-rien à maintenir séparément, sauf si tu changes l'image : `assets/og-image.png`.
+*(En cas d’absence de réseau ou de CORS non encore déployé, le portfolio bascule automatiquement et proprement sur son aperçu statique intégré — aucune page vide ni erreur visible.)*
 
-- **Changer l'image d'aperçu** : remplacer `assets/og-image.png` (1200×630 px).
-- **Changer le texte d'une page** : modifier son `<title>` et son
-  `<meta name="description">` — les balises `og:title` / `og:description`
-  à côté doivent être mises à jour manuellement pour rester identiques.
+---
 
 ## Tester en local
 
-Le header et le footer sont chargés par JavaScript (`fetch`) : ouvrir un fichier
-par double-clic ne fonctionne pas. Lancer un serveur depuis le dossier du site :
+Les composants (`header.html`, `footer.html`, `bottom-nav.html`) sont chargés via `fetch` : il faut ouvrir le site via un serveur HTTP local (pas en `file://`).
 
-```
+```powershell
 python -m http.server 8000
 ```
 
-puis ouvrir http://localhost:8000 (ou utiliser l'extension « Live Server » de VS Code).
+Puis ouvrir `http://localhost:8000`.
 
-## Tâches courantes
+---
 
-- **Ajouter une page au menu** : créer la page, puis ajouter le lien dans
-  `components/header.html` ET `components/footer.html`.
-- **Changer une couleur** : modifier la variable dans `:root` en haut de `css/style.css`.
-- **Changer le numéro WhatsApp** : `js/main.js` (`CONFIG.whatsappNumber`) et les liens
-  `https://wa.me/...` dans `index.html` et `contact.html`.
-- **Changer un tarif de formation** : nouveau tarif × 1,01 (frais de transaction),
-  puis mettre à jour ce montant à 2 endroits dans `formations.html` (texte affiché
-  et attribut `data-montant-inscription` / `data-montant-formation` du formulaire) ;
-  `js/main.js` calcule lui-même le total (inscription + formation × nombre de
-  cases cochées) et construit le lien Wave correspondant.
-- **Ajouter / retirer une formation** : une ligne `<label class="form-checkbox">`
-  dans `formations.html` — toutes à 10 100 FCFA, aucune autre modification requise.
-- **Changer le compte Wave** : une seule ligne à modifier, `js/main.js`
-  (`CONFIG.waveMarchand`).
-- **Pas de bouton de paiement direct sur formations.html** : volontaire, le
-  visiteur doit passer par le formulaire WhatsApp pour que Francis sache qui
-  s'inscrit avant tout paiement. Le lien Wave n'apparaît que dans le message
-  WhatsApp envoyé (construit par `js/main.js`).
-- **Champs du formulaire protégés** : le numéro WhatsApp n'accepte que des
-  chiffres et espaces (8 à 15 caractères), le nom demande au moins 2
-  caractères — évite les saisies accidentelles du type « 0743contact.html ».
+## Maintenance rapide
+
+- **Modifier une URL EDC ou un contact par défaut** : section `CONFIG` en haut de `js/main.js` (et les liens dans `components/footer.html` / `contact.html`).
+- **Modifier une couleur de la charte** : variables `:root` en haut de `css/style.css`.
+- **Publier une mise à jour sur GitHub Pages** : incrémenter `CACHE_VERSION` dans `sw.js` pour rafraîchir le cache des visiteurs ayant installé la PWA.

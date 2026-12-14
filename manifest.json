@@ -1,13 +1,13 @@
 {
-    "name": "Excellence Digital Center — Francis Eboah",
-    "short_name": "EDC",
-    "description": "Formations en bureautique, développement web et mobile — Excellence Digital Center.",
+    "name": "Francis Eboah · Fondateur d’Excellence Digital Center (EDC)",
+    "short_name": "Francis · EDC",
+    "description": "Portfolio de Francis Eboah, Fondateur d’Excellence Digital Center (EDC) : formations digitales certifiantes sur smartphone et solutions web & mobiles.",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
     "orientation": "portrait-primary",
-    "background_color": "#000f6e",
-    "theme_color": "#000f6e",
+    "background_color": "#003380",
+    "theme_color": "#003380",
     "lang": "fr",
     "icons": [
         {

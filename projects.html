@@ -4,8 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Projets | Francis Eboah</title>
-    <meta name="description" content="Projets de Francis Eboah : Excellence Digital Center, applications web, analyse de données et formation numérique.">
+    <title>Projets &amp; Écosystème EDC | Francis Eboah — Développeur Web &amp; Mobile</title>
+    <meta name="description" content="Réalisations de Francis Eboah : la plateforme complète Excellence Digital Center (site Laravel, app Android EDC-App.apk, app Admin, logiciel Windows), outils Excel et formation numérique.">
+    <link rel="canonical" href="https://franciseboah01.github.io/projects.html">
+
+    <!-- Aperçu de partage (WhatsApp, Facebook...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Projets &amp; Écosystème EDC | Francis Eboah">
+    <meta property="og:description" content="Découvrez la plateforme complète Excellence Digital Center (Web Laravel, App mobile Android Flutter, logiciel Windows Electron, paiements automatisés et certificats QR Code).">
+    <meta property="og:image" content="https://franciseboah01.github.io/assets/og-image.png">
+    <meta property="og:url" content="https://franciseboah01.github.io/projects.html">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Données structurées Google -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Projets & Réalisations — Francis Eboah",
+        "url": "https://franciseboah01.github.io/projects.html",
+        "mainEntity": {
+            "@type": "SoftwareApplication",
+            "name": "Plateforme Excellence Digital Center (EDC)",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web, Android, Windows",
+            "url": "https://excellencedc.alwaysdata.net",
+            "author": {
+                "@type": "Person",
+                "name": "EBOAH Amon Francis"
+            }
+        }
+    }
+    </script>
 
     <link rel="stylesheet" href="css/style.css">
     <script src="js/main.js" defer></script>
@@ -13,103 +44,167 @@
 
 <body>
 
-    <!-- EN-TÊTE : injecté par js/main.js (components/header.html) -->
     <header id="site-header"></header>
 
     <main>
 
-        <!-- Bandeau de titre -->
+        <!-- ================= BANDEAU DE TITRE ================= -->
         <section class="page-header">
 
-            <p class="welcome">MES RÉALISATIONS</p>
+            <span class="edc-pill">Preuve vivante de savoir-faire</span>
 
-            <h1>Mes projets</h1>
+            <h1>Projets &amp; Écosystème EDC</h1>
 
             <p>
-                Quelques projets et initiatives dans lesquels
-                je développe mes compétences numériques.
+                Au-delà des promesses, voici ce que je conçois, déploie et maintiens en production —
+                à commencer par la plateforme complète <strong>Excellence Digital Center (EDC)</strong>.
             </p>
 
         </section>
 
-        <!-- Grille des projets.
-             Pour en ajouter un : copier un bloc <article class="project-card"> -->
+        <!-- ================= GRILLE DES PROJETS ================= -->
         <section class="projects-grid">
 
-            <article class="project-card">
+            <!-- PROJET PHARE : ÉCOSYSTÈME EDC COMPLET -->
+            <article class="project-card project-featured">
 
-                <div class="project-icon">🌐</div>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <span class="edc-badge-inline">EDC</span>
+                    <span class="tag tag-vert">En production · 4 applications connectées</span>
+                    <span class="tag tag-jaune">Projet phare</span>
+                </div>
 
-                <h2>Excellence Digital Center</h2>
+                <h2>Plateforme complète Excellence Digital Center (EDC)</h2>
 
                 <p>
-                    Projet de centre de formation et de services numériques
-                    autour de la bureautique, du digital, de l'intelligence
-                    artificielle et du développement web.
+                    Conception, architecture, sécurité et déploiement en production d’un écosystème digital complet
+                    permettant de former à distance sur smartphone, encaisser des paiements en tranches, suivre les
+                    commandes de services numériques et délivrer des certificats officiels infalsifiables par QR Code.
                 </p>
 
-                <span class="project-tag">
-                    Formation &amp; Digital
-                </span>
+                <div class="project-pillars">
+                    <div class="project-pillar">
+                        <strong>🌐 Site vitrine &amp; API REST (Laravel 13 / PHP 8.5)</strong>
+                        <span>Catalogue formations &amp; services, fiches partageables Open Graph, Blog, FAQ, espace d’administration sécurisé, comptabilité et audit chiffré.</span>
+                    </div>
+                    <div class="project-pillar">
+                        <strong>📱 Application client Android (EDC-App.apk · Flutter)</strong>
+                        <span>Cours séquentiels minutés, vidéos intégrées, quiz corrigés, paiements en tranches (Mobile Money &amp; Carte bancaire), messagerie live, push Firebase FCM et mises à jour intégrées.</span>
+                    </div>
+                    <div class="project-pillar">
+                        <strong>🛡️ Outils d’administration multi-supports</strong>
+                        <span>Application mobile dédiée (<code>EDC-Admin.apk</code>) et logiciel Windows installable (<code>EDC-Admin-Setup.exe</code> sous Electron) pour piloter le centre partout.</span>
+                    </div>
+                    <div class="project-pillar">
+                        <strong>🎓 Certificats A4 vérifiables par QR Code</strong>
+                        <span>Émission automatique après validation des cours et quiz, page publique de vérification recruteur et relevé de compétences sans exposer de données privées.</span>
+                    </div>
+                </div>
+
+                <div class="project-stack">
+                    <span class="project-tag">Laravel 13 · PHP 8.5</span>
+                    <span class="project-tag">Flutter · Dart · Android</span>
+                    <span class="project-tag">Electron · Windows</span>
+                    <span class="project-tag">API REST · Sanctum</span>
+                    <span class="project-tag">Paiements en tranches</span>
+                    <span class="project-tag">Firebase FCM</span>
+                    <span class="project-tag">Sécurité CSP / RGPD</span>
+                </div>
+
+                <div class="edc-band-actions">
+                    <a href="https://excellencedc.alwaysdata.net" class="btn" target="_blank" rel="noopener noreferrer">
+                        🌐 Visiter le site EDC en direct
+                    </a>
+                    <a href="https://excellencedc.alwaysdata.net/telecharger" class="btn btn-jaune" target="_blank" rel="noopener noreferrer">
+                        📱 Télécharger EDC-App.apk
+                    </a>
+                    <a href="https://excellencedc.alwaysdata.net/verifier-certificat" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+                        🎓 Tester la vérification QR Code
+                    </a>
+                </div>
 
             </article>
 
+            <!-- PROJET 2 : SITES WEB & SOLUTIONS SUR MESURE -->
             <article class="project-card">
-
                 <div class="project-icon">💻</div>
-
-                <h2>Applications web</h2>
-
+                <h2>Sites web &amp; outils métiers sur mesure</h2>
                 <p>
-                    Conception et développement de solutions web destinées
-                    à répondre à des besoins professionnels et organisationnels.
+                    Conception de sites vitrines rapides, portfolios professionnels PWA (comme ce site connecté en temps réel
+                    à l’API EDC) et plateformes web orientées conversion WhatsApp pour entreprises et organisations.
                 </p>
-
-                <span class="project-tag">
-                    Développement web
-                </span>
-
+                <div class="project-stack">
+                    <span class="project-tag">HTML / CSS / JS</span>
+                    <span class="project-tag">PWA Hors-ligne</span>
+                    <span class="project-tag">SEO &amp; Performance</span>
+                </div>
+                <a href="services.html" class="catalog-detail-link" style="margin-top: auto;">Voir les services Web &amp; Mobile →</a>
             </article>
 
+            <!-- PROJET 3 : OUTILS EXCEL & DATA -->
             <article class="project-card">
-
                 <div class="project-icon">📊</div>
-
-                <h2>Analyse de données</h2>
-
+                <h2>Outils Excel automatisés &amp; analyse de données</h2>
                 <p>
-                    Exploration de données, création de tableaux de bord
-                    et production d'informations utiles à partir de données.
+                    Conception de classeurs de gestion automatisés, tableaux de bord de suivi administratif et exploration
+                    de données pour transformer des chiffres bruts en décisions rapides et fiables.
                 </p>
-
-                <span class="project-tag">
-                    Data
-                </span>
-
+                <div class="project-stack">
+                    <span class="project-tag">Excel Avancé</span>
+                    <span class="project-tag">Tableaux de bord</span>
+                    <span class="project-tag">Analyse de données</span>
+                </div>
+                <a href="contact.html?service=bureautique#demande" class="catalog-detail-link" style="margin-top: auto;">Commander un outil Excel →</a>
             </article>
 
+            <!-- PROJET 4 : INGÉNIERIE PÉDAGOGIQUE (+150 FORMÉS) -->
             <article class="project-card">
-
                 <div class="project-icon">🎓</div>
-
-                <h2>Formation numérique</h2>
-
+                <h2>Ingénierie pédagogique &amp; +150 personnes formées</h2>
                 <p>
-                    Création de programmes de formation en bureautique,
-                    informatique et outils numériques pour différents niveaux.
+                    Création de parcours pratiques en bureautique, Excel pour l’administration, développement web et outils
+                    numériques adaptés aux réalités locales (en présentiel à Sirasso/Korhogo et en ligne via EDC).
                 </p>
+                <div class="project-stack">
+                    <span class="project-tag">+150 apprenants</span>
+                    <span class="project-tag">Pédagogie TICE</span>
+                    <span class="project-tag">Certifications EDC</span>
+                </div>
+                <a href="formations.html" class="catalog-detail-link" style="margin-top: auto;">Explorer les formations EDC →</a>
+            </article>
 
-                <span class="project-tag">
-                    Éducation
-                </span>
-
+            <!-- PROJET 5 : PORTFOLIO CONNECTÉ À L'API EDC -->
+            <article class="project-card">
+                <div class="project-icon">🔗</div>
+                <h2>Portfolio PWA connecté en direct à l’API EDC</h2>
+                <p>
+                    Application web installable (PWA) hébergée sur GitHub Pages, synchronisée dynamiquement avec l’API REST
+                    d’EDC pour exposer les formations, tarifs, promotions et services en temps réel avec secours hors-ligne.
+                </p>
+                <div class="project-stack">
+                    <span class="project-tag">Fetch API · CORS</span>
+                    <span class="project-tag">Service Worker</span>
+                    <span class="project-tag">GitHub Pages</span>
+                </div>
+                <a href="formations.html" class="catalog-detail-link" style="margin-top: auto;">Voir la synchronisation en action →</a>
             </article>
 
         </section>
 
+        <!-- ================= CTA FINAL ================= -->
+        <section class="edc-band centered">
+            <h2>Envie d’un site web, d’une application ou d’un outil fiable ?</h2>
+            <p>
+                Confiez votre projet à quelqu’un qui prouve son savoir-faire par des réalisations concrètes en ligne.
+            </p>
+            <div class="edc-band-actions">
+                <a href="services.html" class="btn btn-jaune">Découvrir mes services</a>
+                <a href="contact.html#demande" class="btn btn-whatsapp">💬 Discuter de mon projet</a>
+            </div>
+        </section>
+
     </main>
 
-    <!-- PIED DE PAGE : injecté par js/main.js (components/footer.html) -->
     <footer id="site-footer"></footer>
 
 </body>

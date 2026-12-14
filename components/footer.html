@@ -1,52 +1,81 @@
 <!--
-  components/footer.html — PIED DE PAGE UNIQUE DU SITE
+  components/footer.html — PIED DE PAGE UNIQUE DU PORTFOLIO (aligné EDC)
   Chargé automatiquement dans <footer id="site-footer"> par js/main.js.
-  Avant, seule la page d'accueil avait ce pied de page complet ;
-  les autres pages n'avaient que la ligne de copyright.
-  Maintenant, toutes les pages sont identiques.
 -->
-<div class="footer-content">
+<div class="footer-grid">
 
-    <div class="footer-brand">
-        <h2>Francis Eboah</h2>
-
+    <div class="footer-col">
+        <h3>Francis Eboah · Fondateur d’EDC</h3>
         <p>
-            Professeur de mathématiques et d'informatique • TICE •
-            Formateur numérique • Développeur web
+            Professeur de Mathématiques / TICE au Lycée Moderne de Sirasso,
+            formateur numérique et développeur Web &amp; Mobile.
         </p>
-
-        <a href="https://excellencedigital.free.nf" class="footer-edc-link" target="_blank" rel="noopener noreferrer">
-            🌐 Découvrir EDC — Excellence Digital Center
+        <p>
+            Ancré à Sirasso / Korhogo (Côte d’Ivoire) — formations certifiantes
+            et solutions digitales accessibles partout sur smartphone.
+        </p>
+        <a
+            href="https://excellencedc.alwaysdata.net/telecharger"
+            class="btn btn-jaune btn-sm footer-edc-cta"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            📱 Télécharger l’app EDC
         </a>
     </div>
 
-    <div class="footer-links">
-        <a href="index.html">Accueil</a>
-        <a href="about.html">À propos</a>
-        <a href="skills.html">Compétences</a>
-        <a href="services.html">Services</a>
-        <a href="formations.html">Formations</a>
-        <a href="contact.html">Contact</a>
+    <div class="footer-col">
+        <h3>Portfolio</h3>
+        <div class="footer-col-links">
+            <a href="index.html">Accueil</a>
+            <a href="about.html">À propos &amp; Parcours</a>
+            <a href="projects.html">Projets &amp; Écosystème EDC</a>
+            <a href="skills.html">Compétences</a>
+            <a href="formations.html">Formations EDC</a>
+            <a href="services.html">Services numériques</a>
+            <a href="contact.html">Contact &amp; Devis</a>
+        </div>
+    </div>
+
+    <div class="footer-col">
+        <h3>Plateforme EDC officielle</h3>
+        <div class="footer-col-links">
+            <a href="https://excellencedc.alwaysdata.net" target="_blank" rel="noopener noreferrer">🌐 Site officiel EDC</a>
+            <a href="https://excellencedc.alwaysdata.net/formations" target="_blank" rel="noopener noreferrer">🎓 Catalogue formations</a>
+            <a href="https://excellencedc.alwaysdata.net/services" target="_blank" rel="noopener noreferrer">💻 Catalogue services</a>
+            <a href="https://excellencedc.alwaysdata.net/verifier-certificat" target="_blank" rel="noopener noreferrer">✅ Vérifier un certificat QR Code</a>
+            <a href="https://excellencedc.alwaysdata.net/blog" target="_blank" rel="noopener noreferrer">📰 Blog EDC</a>
+            <a href="https://excellencedc.alwaysdata.net/faq" target="_blank" rel="noopener noreferrer">❓ Questions fréquentes (FAQ)</a>
+        </div>
+    </div>
+
+    <div class="footer-col">
+        <h3>Communauté &amp; Contact</h3>
+        <p>
+            Rejoignez le groupe WhatsApp EDC pour recevoir nos conseils
+            gratuits, astuces numériques et ouvertures de sessions.
+        </p>
+        <div class="footer-col-links">
+            <a
+                href="https://chat.whatsapp.com/JefwyV0An08DUR2MvyoDQ3"
+                data-edc-community-link
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                👥 Rejoindre la communauté WhatsApp
+            </a>
+            <a href="https://wa.me/2250748746140" data-edc-wa-link target="_blank" rel="noopener noreferrer">
+                💬 WhatsApp : +225 07 48 74 61 40
+            </a>
+            <a href="mailto:contact.excellencedigital.ci@gmail.com">
+                📧 contact.excellencedigital.ci@gmail.com
+            </a>
+        </div>
     </div>
 
 </div>
 
 <div class="footer-bottom">
-    <p>
-        <!-- L'année est mise à jour automatiquement par main.js (2026 = valeur de secours) -->
-        © <span id="annee">2026</span> Francis Eboah — Tous droits réservés.
-    </p>
-
-    <p class="form-note" style="color: var(--pied-texte);">
-        Rejoignez la communauté pour être informé de mes formations, offres et actualités. Une fois dans le groupe, n'hésitez pas à vous présenter !
-    </p>
-
-    <a
-        href="https://chat.whatsapp.com/JefwyV0An08DUR2MvyoDQ3"
-        class="btn btn-communaute"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        👥 Rejoindre la communauté WhatsApp
-    </a>
+    <span>© <span id="annee">2026</span> Francis Eboah · Excellence Digital Center (EDC). Tous droits réservés.</span>
+    <strong>EDC — Former • Créer • Réussir</strong>
 </div>
